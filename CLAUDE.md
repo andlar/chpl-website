@@ -79,7 +79,7 @@ Don't add a `x-wrapper.jsx` that only passes props through to `x.jsx`; `AppWrapp
 
 ### Loading states
 
-Every public-facing page shows a skeleton in its own shape while its data loads. It's built from `ChplSkeletonCard`, `ChplLoadingPage`, `ChplLoadingSection` and `ChplLoadingCards` in `components/util`, and it's never a spinner, a blank page, or shapes inside a real `Card`. A new page or feature that loads data defines its `ChplXLoading` skeleton in its own file, just above the page component. The rules, the components and the react-query v4 gating traps are in `src/app/components/util/LOADING-SKELETONS.md`; follow it.
+Every public-facing page shows a skeleton in its own shape while its data loads. It's built from `ChplSkeletonCard`, `ChplLoadingPage`, `ChplLoadingSection` and `ChplLoadingCards` in `components/util`, and it's never a spinner or a blank page. Loose shapes go inside a real `Card` only when its header is static text: the header stays real and the shapes stand in for its contents. Otherwise the card is drawn as a `ChplSkeletonCard`. A new page or feature that loads data defines its `ChplXLoading` skeleton in its own file, just above the page component. The rules, the components and the react-query v4 gating traps are in `src/app/components/util/LOADING-SKELETONS.md`; follow it.
 
 ### Provider stack
 
