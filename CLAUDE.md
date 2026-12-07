@@ -129,7 +129,7 @@ ESLint config (`.eslintrc`) extends `airbnb` + React/React Hooks recommended rul
 ### Import order in .jsx files
 
 Group imports into three blocks, separated by a blank line, in this order:
-1. External packages (`react`, `react-redux`, `axios-jwt`, `@material-ui/core`, ...).
+1. External packages (`react`, `react-redux`, `axios-jwt`, `@mui/material`, ...).
 2. Relative imports (`./`, `../`) — there aren't many of these; they're typically co-located files or a subfolder of the importing file.
 3. Bare imports resolved from `src/app` as root (e.g. `api/acbs`, `components/util`, `shared/contexts`, `services/analytics.service`), alphabetized by path, e.g. `api/acbs` before `components/util` before `shared/contexts`.
 
@@ -138,17 +138,17 @@ Within any named (non-default) import, alphabetize the imported names, e.g. `imp
 Keep up to three names on one line. From four names, the point where the airbnb `object-curly-newline` rule requires wrapping, put **every name on its own line**, with a trailing comma, rather than several to a line:
 
 ```
-import { Box, Container } from '@material-ui/core';
+import { Box, Container } from '@mui/material';
 
 import {
   Box,
   Container,
   Drawer,
   Table,
-} from '@material-ui/core';
+} from '@mui/material';
 ```
 
-not `import {⏎  Box, Container, Drawer, Table,⏎} from '@material-ui/core';`. The same goes for a default plus named import (`import React, {⏎  useEffect,⏎  useMemo,⏎  …⏎} from 'react';`) and for `export { … } from`. An import of three names or fewer stays on one line even though lint would allow wrapping it. No lint rule enforces any of this, so apply it by hand. Existing code doesn't follow it everywhere yet: convert the imports in files a change already touches, but don't reformat untouched files just for this.
+not `import {⏎  Box, Container, Drawer, Table,⏎} from '@mui/material';`. The same goes for a default plus named import (`import React, {⏎  useEffect,⏎  useMemo,⏎  …⏎} from 'react';`) and for `export { … } from`. An import of three names or fewer stays on one line even though lint would allow wrapping it. No lint rule enforces any of this, so apply it by hand. Existing code doesn't follow it everywhere yet: convert the imports in files a change already touches, but don't reformat untouched files just for this.
 
 ## Commits
 
