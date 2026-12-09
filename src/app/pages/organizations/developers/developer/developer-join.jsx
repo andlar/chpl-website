@@ -23,7 +23,12 @@ import { useSnackbar } from 'notistack';
 
 import { useFetchDevelopers, usePutJoinDevelopers } from 'api/developer';
 import { ChplActionBar, useActionBar } from 'components/action-bar';
-import { ChplLoadingTable, ChplSkeletonCard, ChplTextField } from 'components/util';
+import {
+  ChplLoadingTable,
+  ChplSkeletonCard,
+  ChplSkeletonGate,
+  ChplTextField,
+} from 'components/util';
 import { compareStrings } from 'services/sort.service';
 import { DeveloperContext } from 'shared/contexts';
 import { theme, utilStyles } from 'themes';
@@ -186,9 +191,7 @@ function ChplJoinDevelopers({ dispatch }) {
     isDisabled: developersToJoin.length === 0,
   }, !isLoading && !!activeDeveloper);
 
-  if (isLoading || !activeDeveloper) { return <ChplJoinDevelopersLoading />; }
-
-  return (
+  const renderJoin = () => (
     <>
       <Container disableGutters maxWidth="xl">
         <Box sx={styles.pageContainer}>
@@ -305,6 +308,15 @@ function ChplJoinDevelopers({ dispatch }) {
       </Container>
       <ChplActionBar dispatch={handleDispatch} />
     </>
+  );
+
+  return (
+    <ChplSkeletonGate
+      isLoading={isLoading || !activeDeveloper}
+      skeleton={<ChplJoinDevelopersLoading />}
+    >
+      { renderJoin }
+    </ChplSkeletonGate>
   );
 }
 

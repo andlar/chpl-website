@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Button,
   Card,
   CardContent,
   CardHeader,
@@ -28,6 +27,7 @@ import {
 import { certificationCriteriaIds } from 'components/filter/filters';
 import { getRadioValueEntry } from 'components/filter/filters/value-entries';
 import ChplSystemMaintenanceLoading from 'components/system-maintenance/system-maintenance-loading';
+import { ChplSkeletonGate } from 'components/util';
 
 const staticFilters = [{
   ...defaultFilter,
@@ -86,7 +86,6 @@ function ChplTestTools() {
   const [filters, setFilters] = useState(staticFilters);
   const [testTools, setTestTools] = useState([]);
   const [isProcessing, setIsProcessing] = useState(false);
-  let handleDispatch;
 
   useEffect(() => {
     if (isLoading || !isSuccess) { return; }
@@ -111,7 +110,7 @@ function ChplTestTools() {
       }));
   }, [criterionOptionsQuery.data, criterionOptionsQuery.isLoading, criterionOptionsQuery.isSuccess]);
 
-  handleDispatch = ({ action, payload }) => {
+  const handleDispatch = ({ action, payload }) => {
     switch (action) {
       case 'cancel':
         setActiveTestTool(undefined);
@@ -202,45 +201,48 @@ function ChplTestTools() {
   // skeleton waits for them as well as for the list
   const filtersLoading = criterionOptionsQuery.isLoading;
 
-  if (isLoading || filtersLoading) {
-    return (
-      <ChplSystemMaintenanceLoading
-        editable
-        fieldGroups={[3]}
-        filter
-        label="Loading test tools"
-      />
-    );
-  }
-
   return (
-    <FilterProvider
-      filters={filters}
-      isLoading={filtersLoading}
-      storageKey="storageKey-testToolsManagement"
-    >
-      <Card>
-        <CardHeader
-          style={{ paddingLeft: '16px' }}
-          title={(
-            <>
-              Test Tools
-              <BuildOutlinedIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
-            </>
-          )}
+    <ChplSkeletonGate
+      isLoading={isLoading || filtersLoading}
+      skeleton={(
+        <ChplSystemMaintenanceLoading
+          editable
+          fieldGroups={[3]}
+          filter
+          label="Loading test tools"
         />
-        <CardContent>
-          { (deleteTestTool.isLoading || postTestTool.isLoading || putTestTool.isLoading)
-            && (
-              <CircularProgress />
-            )}
-          <ChplTestToolsView
-            testTools={testTools}
-            dispatch={handleDispatch}
-          />
-        </CardContent>
-      </Card>
-    </FilterProvider>
+      )}
+    >
+      { () => (
+        <FilterProvider
+          filters={filters}
+          isLoading={filtersLoading}
+          storageKey="storageKey-testToolsManagement"
+        >
+          <Card>
+            <CardHeader
+              style={{ paddingLeft: '16px' }}
+              title={(
+                <>
+                  Test Tools
+                  <BuildOutlinedIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
+                </>
+              )}
+            />
+            <CardContent>
+              { (deleteTestTool.isLoading || postTestTool.isLoading || putTestTool.isLoading)
+                && (
+                  <CircularProgress />
+                )}
+              <ChplTestToolsView
+                testTools={testTools}
+                dispatch={handleDispatch}
+              />
+            </CardContent>
+          </Card>
+        </FilterProvider>
+      )}
+    </ChplSkeletonGate>
   );
 }
 

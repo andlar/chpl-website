@@ -21,7 +21,7 @@ import ChplUserView from './user-view';
 import ChplUserEdit from './user-edit';
 
 import { usePutUser } from 'api/users';
-import { ChplSkeletonCard, ChplTextField } from 'components/util';
+import { ChplSkeletonCard, ChplSkeletonGate, ChplTextField } from 'components/util';
 import { eventTrack } from 'services/analytics.service';
 import { compareStrings } from 'services/sort.service';
 import { user as userPropType } from 'shared/prop-types';
@@ -241,57 +241,62 @@ function ChplUsersView({
     return null;
   }
 
-  if (isLoading) { return <ChplUsersViewLoading />; }
-
   return (
-    <Container disableGutters maxWidth="lg">
-      { activeUser
-        && (
-          displayUserEdit(activeUser)
-        )}
-      { !activeUser
-        && (
-          <Box sx={styles.container}>
-            <Card>
-              <CardHeader
-                title="Manage Users"
-                sx={{
-                  '& .MuiCardHeader-action': styles.cardHeaderAction,
-                }}
-                action={(
-                  <Typography>
-                    (
-                    {users.length}
-                    {' '}
-                    user
-                    {users.length === 1 ? '' : 's'}
-                    )
-                  </Typography>
-                )}
-              />
-              <CardContent>
-                <Box sx={styles.header}>
-                  <ChplTextField
-                    id="user-filter"
-                    name="userFilter"
-                    label="Search by Name or Email"
-                    onChange={handleFilter}
+    <ChplSkeletonGate
+      isLoading={isLoading}
+      skeleton={<ChplUsersViewLoading />}
+    >
+      { () => (
+        <Container disableGutters maxWidth="lg">
+          { activeUser
+            && (
+              displayUserEdit(activeUser)
+            )}
+          { !activeUser
+            && (
+              <Box sx={styles.container}>
+                <Card>
+                  <CardHeader
+                    title="Manage Users"
+                    sx={{
+                      '& .MuiCardHeader-action': styles.cardHeaderAction,
+                    }}
+                    action={(
+                      <Typography>
+                        (
+                        {users.length}
+                        {' '}
+                        user
+                        {users.length === 1 ? '' : 's'}
+                        )
+                      </Typography>
+                    )}
                   />
-                  <ChplUserInvite
-                    groupNames={groupNames}
-                    dispatch={handleDispatch}
-                  />
-                </Box>
-                <Box sx={styles.users}>
-                  { [...users]
-                    .sort((a, b) => compareStrings(a.fullName, b.fullName))
-                    .map((u) => displayUser(u))}
-                </Box>
-              </CardContent>
-            </Card>
-          </Box>
-        )}
-    </Container>
+                  <CardContent>
+                    <Box sx={styles.header}>
+                      <ChplTextField
+                        id="user-filter"
+                        name="userFilter"
+                        label="Search by Name or Email"
+                        onChange={handleFilter}
+                      />
+                      <ChplUserInvite
+                        groupNames={groupNames}
+                        dispatch={handleDispatch}
+                      />
+                    </Box>
+                    <Box sx={styles.users}>
+                      { [...users]
+                        .sort((a, b) => compareStrings(a.fullName, b.fullName))
+                        .map((u) => displayUser(u))}
+                    </Box>
+                  </CardContent>
+                </Card>
+              </Box>
+            )}
+        </Container>
+      )}
+    </ChplSkeletonGate>
   );
 }
 

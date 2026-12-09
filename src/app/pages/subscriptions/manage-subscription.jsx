@@ -26,7 +26,12 @@ import {
   useFetchSubscriber,
   useFetchSubscriptions,
 } from 'api/subscriptions';
-import { ChplLink, ChplSkeletonCard, ChplTooltip } from 'components/util';
+import {
+  ChplLink,
+  ChplSkeletonCard,
+  ChplSkeletonGate,
+  ChplTooltip,
+} from 'components/util';
 import { palette, theme, utilStyles } from 'themes';
 
 const styles = {
@@ -330,11 +335,7 @@ function ChplManageSubscription({ hash }) {
 
   // Without this, "You have no current subscriptions" shows until they arrive.
   // isInitialLoading, since a query disabled for want of a hash stays isLoading
-  if (subscriberQuery.isInitialLoading || subscriptionQuery.isInitialLoading) {
-    return <ChplManageSubscriptionLoading />;
-  }
-
-  return (
+  const renderManage = () => (
     <Box sx={styles.page}>
       <Box sx={styles.header}>
         <Container sx={styles.headerContent}>
@@ -508,6 +509,15 @@ function ChplManageSubscription({ hash }) {
         </Box>
       </Container>
     </Box>
+  );
+
+  return (
+    <ChplSkeletonGate
+      isLoading={subscriberQuery.isInitialLoading || subscriptionQuery.isInitialLoading}
+      skeleton={<ChplManageSubscriptionLoading />}
+    >
+      { renderManage }
+    </ChplSkeletonGate>
   );
 }
 

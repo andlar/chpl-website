@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Button,
   Card,
   CardContent,
   CardHeader,
@@ -19,6 +18,7 @@ import {
   usePutQmsStandard,
 } from 'api/standards';
 import ChplSystemMaintenanceLoading from 'components/system-maintenance/system-maintenance-loading';
+import { ChplSkeletonGate } from 'components/util';
 
 function ChplQmsStandards() {
   const { data, isLoading, isSuccess } = useFetchQmsStandards();
@@ -30,14 +30,13 @@ function ChplQmsStandards() {
   const [errors, setErrors] = useState([]);
   const [isProcessing, setIsProcessing] = useState(false);
   const [qmsStandards, setQmsStandards] = useState([]);
-  let handleDispatch;
 
   useEffect(() => {
     if (isLoading || !isSuccess) { return; }
     setQmsStandards(data);
   }, [data, isLoading, isSuccess]);
 
-  handleDispatch = ({ action, payload }) => {
+  const handleDispatch = ({ action, payload }) => {
     switch (action) {
       case 'cancel':
         setActiveQmsStandard(undefined);
@@ -123,37 +122,40 @@ function ChplQmsStandards() {
     );
   }
 
-  if (isLoading) {
-    return (
-      <ChplSystemMaintenanceLoading
-        editable
-        label="Loading QMS standards"
-      />
-    );
-  }
-
   return (
-    <Card>
-      <CardHeader
-        style={{ paddingLeft: '16px' }}
-        title={(
-          <>
-            QMS Standards
-            <AssignmentTurnedInOutlinedIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
-          </>
-)}
-      />
-      <CardContent>
-        { (deleteQmsStandard.isLoading || postQmsStandard.isLoading || putQmsStandard.isLoading)
-          && (
-            <CircularProgress />
-          )}
-        <ChplQmsStandardsView
-          qmsStandards={qmsStandards}
-          dispatch={handleDispatch}
+    <ChplSkeletonGate
+      isLoading={isLoading}
+      skeleton={(
+        <ChplSystemMaintenanceLoading
+          editable
+          label="Loading QMS standards"
         />
-      </CardContent>
-    </Card>
+      )}
+    >
+      { () => (
+        <Card>
+          <CardHeader
+            style={{ paddingLeft: '16px' }}
+            title={(
+              <>
+                QMS Standards
+                <AssignmentTurnedInOutlinedIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
+              </>
+    )}
+          />
+          <CardContent>
+            { (deleteQmsStandard.isLoading || postQmsStandard.isLoading || putQmsStandard.isLoading)
+              && (
+                <CircularProgress />
+              )}
+            <ChplQmsStandardsView
+              qmsStandards={qmsStandards}
+              dispatch={handleDispatch}
+            />
+          </CardContent>
+        </Card>
+      )}
+    </ChplSkeletonGate>
   );
 }
 

@@ -23,6 +23,7 @@ import {
   ChplResultsUpdating,
   ChplSearchResultCard,
   ChplSearchResultControls,
+  ChplSkeletonGate,
   ChplSortControls,
   useResultsUpdating,
 } from 'components/util';
@@ -205,9 +206,11 @@ function ChplTargetedUsersView({ certificationStatuses: initialStatuses }) {
         fadeBackground={palette.white}
       />
       <ChplFilterLayout>
-        { isLoading && (<ChplLoadingCards title fieldGroups={[4]} actions={0} />)}
-        { !isLoading
-          && (
+        <ChplSkeletonGate
+          isLoading={isLoading}
+          skeleton={<ChplLoadingCards title fieldGroups={[4]} actions={0} />}
+        >
+          { () => (
             <>
               <ChplSearchResultControls
                 recordCount={recordCount}
@@ -267,6 +270,7 @@ function ChplTargetedUsersView({ certificationStatuses: initialStatuses }) {
               </ChplResultsUpdating>
             </>
           )}
+        </ChplSkeletonGate>
       </ChplFilterLayout>
     </>
   );

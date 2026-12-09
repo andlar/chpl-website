@@ -17,7 +17,12 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 
 import { useFetchAcbs } from 'api/acbs';
 import ChplReport, { ChplReportLoading } from 'components/surveillance/reporting/report';
-import { ChplPageBody, ChplPageHeader, ChplSkeletonCard } from 'components/util';
+import {
+  ChplPageBody,
+  ChplPageHeader,
+  ChplSkeletonCard,
+  ChplSkeletonGate,
+} from 'components/util';
 import { compareOrganizations } from 'services/sort.service';
 import { UserContext } from 'shared/contexts';
 import { theme, utilStyles } from 'themes';
@@ -119,71 +124,67 @@ function ChplSurveillanceReporting() {
   // A single ONC-ACB opens straight away, so wait for it to be selected too.
   // ONC-ACB users usually have only their own, so they see the report's shape
   // rather than the menu's
-  if (acbQuery.isLoading || (acbs.length === 1 && !activeAcb)) {
-    return (
-      <>
-        <ChplPageHeader text="Surveillance Reporting" />
-        <ChplPageBody>
-          { hasAnyRole(['chpl-admin', 'chpl-onc'])
-            ? <ChplSurveillanceReportingLoading />
-            : <ChplReportLoading /> }
-        </ChplPageBody>
-      </>
-    );
-  }
-
   return (
     <>
       <ChplPageHeader text="Surveillance Reporting" />
       <ChplPageBody>
-        <Box sx={(acbs.length > 1 && state === '') ? styles.container : undefined}>
-          { acbs.length > 1 && state === ''
-          && (
-            <Card>
-              { acbs.map((acb) => (
-                <Button
-                  key={acb.name}
-                  onClick={() => navigate(acb)}
-                  disabled={acbs.find((o) => o.id === activeAcb?.id)?.name === acb.name}
-                  id={`acb-navigation-${acb.name}`}
-                  fullWidth
-                  variant="text"
-                  color="primary"
-                  endIcon={<ArrowForwardIcon />}
-                  sx={styles.menuItems}
-                >
-                  <Box display="flex" flexDirection="row" gap="4px">
-                    { acb.retired ? <Chip size="small" color="default" variant="outlined" label="Retired" /> : '' }
-                    { acb.name }
-                  </Box>
-                </Button>
-              ))}
-            </Card>
+        <ChplSkeletonGate
+          isLoading={acbQuery.isLoading || (acbs.length === 1 && !activeAcb)}
+          skeleton={hasAnyRole(['chpl-admin', 'chpl-onc'])
+            ? <ChplSurveillanceReportingLoading />
+            : <ChplReportLoading />}
+        >
+          { () => (
+            <Box sx={(acbs.length > 1 && state === '') ? styles.container : undefined}>
+              { acbs.length > 1 && state === ''
+              && (
+                <Card>
+                  { acbs.map((acb) => (
+                    <Button
+                      key={acb.name}
+                      onClick={() => navigate(acb)}
+                      disabled={acbs.find((o) => o.id === activeAcb?.id)?.name === acb.name}
+                      id={`acb-navigation-${acb.name}`}
+                      fullWidth
+                      variant="text"
+                      color="primary"
+                      endIcon={<ArrowForwardIcon />}
+                      sx={styles.menuItems}
+                    >
+                      <Box display="flex" flexDirection="row" gap="4px">
+                        { acb.retired ? <Chip size="small" color="default" variant="outlined" label="Retired" /> : '' }
+                        { acb.name }
+                      </Box>
+                    </Button>
+                  ))}
+                </Card>
+              )}
+              { !activeAcb
+              && (
+                <Card>
+                  <CardContent>
+                    <Typography variant="h5" gutterBottom component="h2">
+                      <strong>Quarterly and Annual Surveillance Reporting</strong>
+                    </Typography>
+                    <Typography gutterBottom>
+                      To view detailed quarterly and annual reports, start by selecting an ONC-ACB from the menu on the left.
+                    </Typography>
+                    <Typography>
+                      Once selected, the corresponding reports will appear here, giving you access to key performance data and year-end summaries.
+                    </Typography>
+                  </CardContent>
+                </Card>
+              )}
+              { activeAcb
+              && (
+                <ChplReport
+                  acb={activeAcb}
+                  dispatch={handleDispatch}
+                />
+              )}
+            </Box>
           )}
-          { !activeAcb
-          && (
-            <Card>
-              <CardContent>
-                <Typography variant="h5" gutterBottom component="h2">
-                  <strong>Quarterly and Annual Surveillance Reporting</strong>
-                </Typography>
-                <Typography gutterBottom>
-                  To view detailed quarterly and annual reports, start by selecting an ONC-ACB from the menu on the left.
-                </Typography>
-                <Typography>
-                  Once selected, the corresponding reports will appear here, giving you access to key performance data and year-end summaries.
-                </Typography>
-              </CardContent>
-            </Card>
-          )}
-          { activeAcb
-          && (
-            <ChplReport
-              acb={activeAcb}
-              dispatch={handleDispatch}
-            />
-          )}
-        </Box>
+        </ChplSkeletonGate>
       </ChplPageBody>
     </>
   );

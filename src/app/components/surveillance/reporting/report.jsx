@@ -13,7 +13,7 @@ import ChplAnnual from './annual';
 import ChplQuarter from './quarter';
 
 import { useFetchAnnual, useFetchQuarters, useFetchQuarterly } from 'api/surveillance';
-import { ChplSkeletonCard, ChplTextField } from 'components/util';
+import { ChplSkeletonCard, ChplSkeletonGate, ChplTextField } from 'components/util';
 import { acb as acbPropType } from 'shared/prop-types';
 import { utilStyles } from 'themes';
 
@@ -93,10 +93,6 @@ function ChplReport({ acb, dispatch }) {
 
   // Wait on the queries rather than on their data, so a year with no reports
   // yet still shows the cards to initiate them
-  if (annualQuery.isLoading || quarterQuery.isLoading || quarterlyQuery.isLoading) {
-    return <ChplReportLoading />;
-  }
-
   const handleDispatch = ({ action, payload }) => {
     switch (action) {
       case 'cancel':
@@ -129,59 +125,66 @@ function ChplReport({ acb, dispatch }) {
   };
 
   return (
-    <Box display="flex" flexDirection="column" gap="16px">
-      { state === ''
-        && (
-          <Card>
-            <CardHeader title={acb.name} />
-            <CardContent>
-              <ChplTextField
-                select
-                id="active-year"
-                name="activeYear"
-                label="Active Year"
-                value={activeYear}
-                onChange={(event) => setActiveYear(event.target.value)}
-              >
-                { availableYears
-                  .map((item) => (
-                    <MenuItem value={item} key={item}>{item}</MenuItem>
-                  ))}
-              </ChplTextField>
-            </CardContent>
-          </Card>
-        )}
-      <Box
-        display="grid"
-        gridTemplateColumns={state === '' ? 'repeat(auto-fill, minmax(250px, 1fr))' : 'repeat(1, 1fr)'}
-        gap="12px"
-        alignItems="stretch"
-        justifyItems="stretch"
-      >
-        { quarters.filter((q) => state === '' || state === `focus-quarter-${q.name}`)
-          .map((q) => (
-            <ChplQuarter
-              dispatch={handleDispatch}
-              key={q.id}
-              quarter={q}
-              report={filteredQuarterly.find((r) => r.quarter === q.name)}
-              year={activeYear}
-              acb={acb}
-              style={{ minWidth: '250px', minHeight: '275px' }}
-            />
-          ))}
-        { (state === '' || state === 'focus-annual')
-          && (
-            <ChplAnnual
-              dispatch={handleDispatch}
-              report={filteredAnnual}
-              year={activeYear}
-              acb={acb}
-              style={{ minWidth: '250px', minHeight: '275px' }}
-            />
-          )}
-      </Box>
-    </Box>
+    <ChplSkeletonGate
+      isLoading={annualQuery.isLoading || quarterQuery.isLoading || quarterlyQuery.isLoading}
+      skeleton={<ChplReportLoading />}
+    >
+      { () => (
+        <Box display="flex" flexDirection="column" gap="16px">
+          { state === ''
+            && (
+              <Card>
+                <CardHeader title={acb.name} />
+                <CardContent>
+                  <ChplTextField
+                    select
+                    id="active-year"
+                    name="activeYear"
+                    label="Active Year"
+                    value={activeYear}
+                    onChange={(event) => setActiveYear(event.target.value)}
+                  >
+                    { availableYears
+                      .map((item) => (
+                        <MenuItem value={item} key={item}>{item}</MenuItem>
+                      ))}
+                  </ChplTextField>
+                </CardContent>
+              </Card>
+            )}
+          <Box
+            display="grid"
+            gridTemplateColumns={state === '' ? 'repeat(auto-fill, minmax(250px, 1fr))' : 'repeat(1, 1fr)'}
+            gap="12px"
+            alignItems="stretch"
+            justifyItems="stretch"
+          >
+            { quarters.filter((q) => state === '' || state === `focus-quarter-${q.name}`)
+              .map((q) => (
+                <ChplQuarter
+                  dispatch={handleDispatch}
+                  key={q.id}
+                  quarter={q}
+                  report={filteredQuarterly.find((r) => r.quarter === q.name)}
+                  year={activeYear}
+                  acb={acb}
+                  style={{ minWidth: '250px', minHeight: '275px' }}
+                />
+              ))}
+            { (state === '' || state === 'focus-annual')
+              && (
+                <ChplAnnual
+                  dispatch={handleDispatch}
+                  report={filteredAnnual}
+                  year={activeYear}
+                  acb={acb}
+                  style={{ minWidth: '250px', minHeight: '275px' }}
+                />
+              )}
+          </Box>
+        </Box>
+      )}
+    </ChplSkeletonGate>
   );
 }
 

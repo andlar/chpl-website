@@ -14,6 +14,7 @@ import {
   ChplPageHeader,
   ChplPowerBiReport,
   ChplSkeletonCard,
+  ChplSkeletonGate,
 } from 'components/util';
 import { eventTrack } from 'services/analytics.service';
 import { compareStrings } from 'services/sort.service';
@@ -174,8 +175,7 @@ function ChplCharts() {
           )}
         <Box display="flex" alignItems="flex-start" flexDirection="row" gap="32px" width="100%">
           <Box maxWidth="350px">
-            { isLoading && <ChplChartsMenuLoading /> }
-            { !isLoading && (
+            <ChplSkeletonGate isLoading={isLoading} skeleton={<ChplChartsMenuLoading />}>
               <Card sx={styles.stickyCard}>
                 <CardContent>
                   <Box sx={styles.cardButtons}>
@@ -206,7 +206,7 @@ function ChplCharts() {
                   </Box>
                 </CardContent>
               </Card>
-            )}
+            </ChplSkeletonGate>
           </Box>
           <Box width="100%">
             { !activeReport && (
@@ -218,21 +218,29 @@ function ChplCharts() {
                   <Typography gutterBottom>
                     A dynamic reporting suite powered by PowerBI, providing detailed insights and analytics derived from CHPL data. This tool offers interactive reports with robust click-through capabilities, allowing users to explore and analyze data seamlessly. Each report is designed to be user-friendly, enabling in-depth exploration of key metrics and trends, with the flexibility to dive deeper into the numbers that matter most.
                   </Typography>
-                  <Box mt={8} mb={4} display="flex" flexDirection="row" flexWrap="wrap" gap="32px">
-                    { isLoading && <ChplChartsTilesLoading /> }
-                    {reportMetadata && reportMetadata.map((report) => (
-                      <Card
-                        key={report.title}
-                        sx={styles.card}
-                        onClick={() => handleReportChange(report.title)}
-                      >
-                        <CardContent sx={styles.cardContent}>
-                          {report.icon}
-                          <Typography>{ report.title }</Typography>
-                        </CardContent>
-                      </Card>
-                    ))}
-                  </Box>
+                  <ChplSkeletonGate
+                    isLoading={isLoading}
+                    skeleton={(
+                      <Box mt={8} mb={4} display="flex" flexDirection="row" flexWrap="wrap" gap="32px">
+                        <ChplChartsTilesLoading />
+                      </Box>
+                    )}
+                  >
+                    <Box mt={8} mb={4} display="flex" flexDirection="row" flexWrap="wrap" gap="32px">
+                      {reportMetadata && reportMetadata.map((report) => (
+                        <Card
+                          key={report.title}
+                          sx={styles.card}
+                          onClick={() => handleReportChange(report.title)}
+                        >
+                          <CardContent sx={styles.cardContent}>
+                            {report.icon}
+                            <Typography>{ report.title }</Typography>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </Box>
+                  </ChplSkeletonGate>
                 </CardContent>
               </Card>
             )}

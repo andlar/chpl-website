@@ -10,7 +10,7 @@ import {
 } from '@mui/material';
 import { useSelector } from 'react-redux';
 
-import { ChplLink, ChplLoadingSection } from 'components/util';
+import { ChplLink, ChplLoadingSection, ChplSkeletonGate } from 'components/util';
 import { getDisplayDateFormat } from 'services/date-util';
 import { getStatusIcon } from 'services/listing.service';
 import { FlagContext, UserContext } from 'shared/contexts';
@@ -62,9 +62,7 @@ function ChplListingInformation({ listing: initialListing }) {
     return false;
   };
 
-  if (!listing) { return <ChplLoadingSection title={false} rows={6} />; }
-
-  return (
+  const renderInformation = () => (
     <Box gap="16px" display="flex" flexDirection="column">
       <Box sx={styles.dataContainer}>
         <Box sx={styles.dataBox}>
@@ -408,6 +406,15 @@ function ChplListingInformation({ listing: initialListing }) {
         </CardContent>
       </Card>
     </Box>
+  );
+
+  return (
+    <ChplSkeletonGate
+      isLoading={!listing}
+      skeleton={<ChplLoadingSection title={false} rows={6} />}
+    >
+      { renderInformation }
+    </ChplSkeletonGate>
   );
 }
 

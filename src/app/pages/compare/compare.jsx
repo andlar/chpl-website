@@ -29,6 +29,7 @@ import {
   ChplPageBody,
   ChplPageHeader,
   ChplSkeletonCard,
+  ChplSkeletonGate,
   ChplTooltip,
 } from 'components/util';
 import CmsButton from 'components/cms-widget/cms-button';
@@ -406,11 +407,7 @@ function ChplComparePage({ ids }) {
   // The full-page skeleton is only for the first load, before anything has
   // settled. Once a product has loaded or failed, the table itself carries
   // the remaining skeleton and not-found columns
-  if (listings.length === 0 && failedIds.length === 0) {
-    return <ChplCompareLoading products={ids.split('&').length} />;
-  }
-
-  return (
+  const renderCompare = () => (
     <>
       <ChplPageHeader
         text="Compare Products"
@@ -520,6 +517,15 @@ function ChplComparePage({ ids }) {
         </Card>
       </ChplPageBody>
     </>
+  );
+
+  return (
+    <ChplSkeletonGate
+      isLoading={listings.length === 0 && failedIds.length === 0}
+      skeleton={<ChplCompareLoading products={ids.split('&').length} />}
+    >
+      { renderCompare }
+    </ChplSkeletonGate>
   );
 }
 

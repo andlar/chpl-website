@@ -26,6 +26,7 @@ import {
   ChplResultsUpdating,
   ChplSearchResultCard,
   ChplSearchResultControls,
+  ChplSkeletonGate,
   ChplSortControls,
   useResultsUpdating,
 } from 'components/util';
@@ -172,8 +173,9 @@ function ChplChangeRequestsView({
         panelExtraWidth={embedded ? embeddedPanelExtraWidth : undefined}
       />
       <ChplFilterLayout mobileOnly={embedded}>
-        { showLoading
-          && (
+        <ChplSkeletonGate
+          isLoading={showLoading}
+          skeleton={(
             <ChplLoadingCards
               title={!isDeveloper}
               fieldGroups={isDeveloper
@@ -182,148 +184,149 @@ function ChplChangeRequestsView({
               actions={1}
             />
           )}
-        { !showLoading
-        && (
-          <>
-            { isError
-              && (
-                <>
-                  <Box sx={styles.noResultsContainer}>
-                    No results were found, due to invalid parameters:
-                  </Box>
-                  <MenuList>
-                    {error.response.data.errorMessages?.map((msg) => (
-                      <MenuItem key={msg}>{msg}</MenuItem>
-                    ))}
-                  </MenuList>
-                </>
-              )}
-            { !isError
-              && (
-                <>
-                  <ChplSearchResultControls
-                    recordCount={recordCount}
-                    pageStart={pageStart}
-                    pageEnd={pageEnd}
-                    fadeBackground={palette.white}
-                    sticky={!embedded}
-                  >
-                    <ChplSortControls
-                      sortOptions={sortOptions}
-                      orderBy={orderBy}
-                      order={order}
-                      onSort={handleSort}
-                      isUpdating={isUpdating}
-                    />
-                    { changeRequests.length > 0
-                      && (
-                        <ChplChangeRequestsDownload
-                          bonusQuery={bonusQuery}
-                          queryParams={queryParams()}
-                          recordCount={recordCount}
-                        />
-                      )}
-                  </ChplSearchResultControls>
-                  <ChplResultsUpdating isUpdating={isUpdating}>
-                    { changeRequests.length > 0
-                      && (
-                        <>
-                          <Box sx={getResultsContainerStyles(embedded)}>
-                            { changeRequests.map((item) => (
-                              <ChplSearchResultCard
-                                key={item.id}
-                                cardTitle={isDeveloper ? undefined : 'Developer'}
-                                cardTitleValue={isDeveloper ? undefined : (
-                                  <Box sx={styles.developerTitle}>
-                                    <ChplAvatar text={item.developer.name} />
-                                    <ChplLink
-                                      href={`#/organizations/developers/${item.developer.id}`}
-                                      text={item.developer.name}
-                                      analytics={{
-                                        ...analytics,
-                                        event: 'Navigate to Developer Page',
-                                      }}
-                                      external={false}
-                                      router={{ sref: 'organizations.developers.developer', params: { id: item.developer.id } }}
-                                    />
-                                  </Box>
-                                )}
-                                fieldGroups={isDeveloper ? [
-                                  [
-                                    { label: 'Request Type', value: item.changeRequestType.name },
-                                    { label: 'Request Status', value: item.currentStatus.name },
-                                    {
-                                      label: 'Time Since Last Status Change',
-                                      value: (
-                                        <Moment
-                                          withTitle
-                                          titleFormat="DD MMM yyyy"
-                                          fromNow
-                                        >
-                                          {item.currentStatus.statusChangeDateTime}
-                                        </Moment>
-                                      ),
-                                    },
-                                  ],
-                                ] : [
-                                  [
-                                    { label: 'Request Type', value: item.changeRequestType.name },
-                                    { label: 'Creation Date', value: getDisplayDateFormat(item.submittedDateTime) },
-                                    { label: 'Request Status', value: item.currentStatus.name },
-                                  ],
-                                  [
-                                    {
-                                      label: 'Time Since Last Status Change',
-                                      style: { flex: '0 1 calc((100% - 56px) / 3)' },
-                                      value: (
-                                        <Moment
-                                          withTitle
-                                          titleFormat="DD MMM yyyy"
-                                          fromNow
-                                        >
-                                          {item.currentStatus.statusChangeDateTime}
-                                        </Moment>
-                                      ),
-                                    },
-                                    {
-                                      label: 'Associated ONC-ACBs',
-                                      style: { flex: '0 1 calc((100% - 56px) / 3)' },
-                                      value: item.certificationBodies.length === 0
-                                        ? 'None'
-                                        : item.certificationBodies.map((acb) => acb.name).join('; '),
-                                    },
-                                  ],
-                                ]}
-                                actions={(
-                                  <Button
-                                    onClick={() => viewChangeRequest(item)}
-                                    variant="outlined"
-                                    color="primary"
-                                  >
-                                    View
-                                    {' '}
-                                    <VisibilityIcon sx={styles.iconSpacing} />
-                                  </Button>
-                                )}
-                              />
-                            ))}
-                          </Box>
-                          <ChplPagination
-                            count={recordCount}
-                            page={pageNumber}
-                            rowsPerPage={pageSize}
-                            rowsPerPageOptions={[10, 50, 100, 250]}
-                            setPage={setPageNumber}
-                            setRowsPerPage={setPageSize}
-                            sticky={!embedded}
+        >
+          { () => (
+            <>
+              { isError
+                && (
+                  <>
+                    <Box sx={styles.noResultsContainer}>
+                      No results were found, due to invalid parameters:
+                    </Box>
+                    <MenuList>
+                      {error.response.data.errorMessages?.map((msg) => (
+                        <MenuItem key={msg}>{msg}</MenuItem>
+                      ))}
+                    </MenuList>
+                  </>
+                )}
+              { !isError
+                && (
+                  <>
+                    <ChplSearchResultControls
+                      recordCount={recordCount}
+                      pageStart={pageStart}
+                      pageEnd={pageEnd}
+                      fadeBackground={palette.white}
+                      sticky={!embedded}
+                    >
+                      <ChplSortControls
+                        sortOptions={sortOptions}
+                        orderBy={orderBy}
+                        order={order}
+                        onSort={handleSort}
+                        isUpdating={isUpdating}
+                      />
+                      { changeRequests.length > 0
+                        && (
+                          <ChplChangeRequestsDownload
+                            bonusQuery={bonusQuery}
+                            queryParams={queryParams()}
+                            recordCount={recordCount}
                           />
-                        </>
-                      )}
-                  </ChplResultsUpdating>
-                </>
-              )}
-          </>
-        )}
+                        )}
+                    </ChplSearchResultControls>
+                    <ChplResultsUpdating isUpdating={isUpdating}>
+                      { changeRequests.length > 0
+                        && (
+                          <>
+                            <Box sx={getResultsContainerStyles(embedded)}>
+                              { changeRequests.map((item) => (
+                                <ChplSearchResultCard
+                                  key={item.id}
+                                  cardTitle={isDeveloper ? undefined : 'Developer'}
+                                  cardTitleValue={isDeveloper ? undefined : (
+                                    <Box sx={styles.developerTitle}>
+                                      <ChplAvatar text={item.developer.name} />
+                                      <ChplLink
+                                        href={`#/organizations/developers/${item.developer.id}`}
+                                        text={item.developer.name}
+                                        analytics={{
+                                          ...analytics,
+                                          event: 'Navigate to Developer Page',
+                                        }}
+                                        external={false}
+                                        router={{ sref: 'organizations.developers.developer', params: { id: item.developer.id } }}
+                                      />
+                                    </Box>
+                                  )}
+                                  fieldGroups={isDeveloper ? [
+                                    [
+                                      { label: 'Request Type', value: item.changeRequestType.name },
+                                      { label: 'Request Status', value: item.currentStatus.name },
+                                      {
+                                        label: 'Time Since Last Status Change',
+                                        value: (
+                                          <Moment
+                                            withTitle
+                                            titleFormat="DD MMM yyyy"
+                                            fromNow
+                                          >
+                                            {item.currentStatus.statusChangeDateTime}
+                                          </Moment>
+                                        ),
+                                      },
+                                    ],
+                                  ] : [
+                                    [
+                                      { label: 'Request Type', value: item.changeRequestType.name },
+                                      { label: 'Creation Date', value: getDisplayDateFormat(item.submittedDateTime) },
+                                      { label: 'Request Status', value: item.currentStatus.name },
+                                    ],
+                                    [
+                                      {
+                                        label: 'Time Since Last Status Change',
+                                        style: { flex: '0 1 calc((100% - 56px) / 3)' },
+                                        value: (
+                                          <Moment
+                                            withTitle
+                                            titleFormat="DD MMM yyyy"
+                                            fromNow
+                                          >
+                                            {item.currentStatus.statusChangeDateTime}
+                                          </Moment>
+                                        ),
+                                      },
+                                      {
+                                        label: 'Associated ONC-ACBs',
+                                        style: { flex: '0 1 calc((100% - 56px) / 3)' },
+                                        value: item.certificationBodies.length === 0
+                                          ? 'None'
+                                          : item.certificationBodies.map((acb) => acb.name).join('; '),
+                                      },
+                                    ],
+                                  ]}
+                                  actions={(
+                                    <Button
+                                      onClick={() => viewChangeRequest(item)}
+                                      variant="outlined"
+                                      color="primary"
+                                    >
+                                      View
+                                      {' '}
+                                      <VisibilityIcon sx={styles.iconSpacing} />
+                                    </Button>
+                                  )}
+                                />
+                              ))}
+                            </Box>
+                            <ChplPagination
+                              count={recordCount}
+                              page={pageNumber}
+                              rowsPerPage={pageSize}
+                              rowsPerPageOptions={[10, 50, 100, 250]}
+                              setPage={setPageNumber}
+                              setRowsPerPage={setPageSize}
+                              sticky={!embedded}
+                            />
+                          </>
+                        )}
+                    </ChplResultsUpdating>
+                  </>
+                )}
+            </>
+          )}
+        </ChplSkeletonGate>
       </ChplFilterLayout>
     </>
   );

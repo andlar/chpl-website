@@ -17,7 +17,12 @@ import * as yup from 'yup';
 import { useSnackbar } from 'notistack';
 
 import { useFetchRoles, usePutSubscriber } from 'api/subscriptions';
-import { ChplLink, ChplSkeletonCard, ChplTextField } from 'components/util';
+import {
+  ChplLink,
+  ChplSkeletonCard,
+  ChplSkeletonGate,
+  ChplTextField,
+} from 'components/util';
 import { palette, theme, utilStyles } from 'themes';
 
 const itemEnter = keyframes({
@@ -173,9 +178,7 @@ function ChplConfirmSubscription(props) {
   if (!roles || !hash) { return null; }
 
   // Without this, the role field shows with nothing to choose until the roles arrive
-  if (isLoading) { return <ChplConfirmSubscriptionLoading />; }
-
-  return (
+  const renderConfirm = () => (
     <Box sx={styles.page}>
       <Box sx={styles.header}>
         <Container maxWidth="sm" sx={styles.headerContent}>
@@ -242,6 +245,15 @@ function ChplConfirmSubscription(props) {
         </Box>
       </Container>
     </Box>
+  );
+
+  return (
+    <ChplSkeletonGate
+      isLoading={isLoading}
+      skeleton={<ChplConfirmSubscriptionLoading />}
+    >
+      { renderConfirm }
+    </ChplSkeletonGate>
   );
 }
 

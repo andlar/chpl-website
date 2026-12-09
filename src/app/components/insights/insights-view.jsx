@@ -14,7 +14,7 @@ import {
 } from '@mui/material';
 
 import { useFetchInsights } from 'api/developer';
-import { ChplLink, ChplLoadingSection } from 'components/util';
+import { ChplLink, ChplLoadingSection, ChplSkeletonGate } from 'components/util';
 import { FlagContext, UserContext } from 'shared/contexts';
 import { developer as developerPropType } from 'shared/prop-types';
 
@@ -42,72 +42,75 @@ function ChplInsightsView({ developer }) {
   }, [data, isError, isLoading]);
 
   // Stands in for the whole card, title included, rather than sitting inside it
-  if (isLoading) {
-    return <ChplLoadingSection variant="table" columns={4} rows={3} />;
-  }
-
   return (
-    <Card>
-      <CardHeader title="Access Insights" />
-      <CardContent sx={styles.content}>
-        <Typography variant="body1">
-          Insights information is displayed here. For more information, please visit the
-          {' '}
-          <ChplLink
-            href="https://www.healthit.gov/sites/default/files/2022-08/Attestations-Condition-Resource-Guide.pdftopic/certification-ehrs/program"
-            text="Insights Guide"
-            external={false}
-            inline
-          />
-          .
-        </Typography>
-        { isError
-          && (
-            <Typography>
-              { error.response.data.error }
+    <ChplSkeletonGate
+      isLoading={isLoading}
+      skeleton={<ChplLoadingSection variant="table" columns={4} rows={3} />}
+    >
+      { () => (
+        <Card>
+          <CardHeader title="Access Insights" />
+          <CardContent sx={styles.content}>
+            <Typography variant="body1">
+              Insights information is displayed here. For more information, please visit the
+              {' '}
+              <ChplLink
+                href="https://www.healthit.gov/sites/default/files/2022-08/Attestations-Condition-Resource-Guide.pdftopic/certification-ehrs/program"
+                text="Insights Guide"
+                external={false}
+                inline
+              />
+              .
             </Typography>
-          )}
-        { data?.length > 0 && !isError && !isLoading
-          && (
-            <TableContainer component={Paper}>
-              <Table
-                aria-label="Developer Insights information"
-              >
-                <TableHead>
-                  <TableRow>
-                    <TableCell>Insights Period</TableCell>
-                    <TableCell>Status</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  { [...insights]
-                    .sort((a, b) => (a.year < b.year ? 1 : -1))
-                    .map((item) => (
-                      <TableRow key={item.year}>
-                        <TableCell>{ item.year }</TableCell>
-                        <TableCell>{ item.status }</TableCell>
+            { isError
+              && (
+                <Typography>
+                  { error.response.data.error }
+                </Typography>
+              )}
+            { data?.length > 0 && !isError && !isLoading
+              && (
+                <TableContainer component={Paper}>
+                  <Table
+                    aria-label="Developer Insights information"
+                  >
+                    <TableHead>
+                      <TableRow>
+                        <TableCell>Insights Period</TableCell>
+                        <TableCell>Status</TableCell>
                       </TableRow>
-                    ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          )}
-        { data?.length === 0 && !isError && !isLoading
-          && (
-            <Typography>
-              No insights data available.
-            </Typography>
-          )}
-        { hasAnyRole(['chpl-developer']) && hasAuthorityOn({ id: developer.id }) && (
-          <Typography variant="body1">
-            Submit Insights at
-            {' '}
-            <a href="test">The Insights Reporting System</a>
-            .
-          </Typography>
-        )}
-      </CardContent>
-    </Card>
+                    </TableHead>
+                    <TableBody>
+                      { [...insights]
+                        .sort((a, b) => (a.year < b.year ? 1 : -1))
+                        .map((item) => (
+                          <TableRow key={item.year}>
+                            <TableCell>{ item.year }</TableCell>
+                            <TableCell>{ item.status }</TableCell>
+                          </TableRow>
+                        ))}
+                    </TableBody>
+                  </Table>
+                </TableContainer>
+              )}
+            { data?.length === 0 && !isError && !isLoading
+              && (
+                <Typography>
+                  No insights data available.
+                </Typography>
+              )}
+            { hasAnyRole(['chpl-developer']) && hasAuthorityOn({ id: developer.id }) && (
+              <Typography variant="body1">
+                Submit Insights at
+                {' '}
+                <a href="test">The Insights Reporting System</a>
+                .
+              </Typography>
+            )}
+          </CardContent>
+        </Card>
+      )}
+    </ChplSkeletonGate>
   );
 }
 

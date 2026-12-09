@@ -33,6 +33,7 @@ import {
   ChplPageBody,
   ChplPageHeader,
   ChplSkeletonCard,
+  ChplSkeletonGate,
 } from 'components/util';
 import { ChplSortableHeaders } from 'components/util/sortable-headers';
 import { eventTrack } from 'services/analytics.service';
@@ -226,70 +227,71 @@ function ChplCmsLookup() {
               </Box>
             </CardContent>
           </Card>
-          { !finishedLoading
+          <ChplSkeletonGate
+            isLoading={!finishedLoading}
+            skeleton={<ChplCmsLookupLoading columns={headers.length} rows={Math.max(cmsIds.length, 3)} />}
+          >
+            { () => listings.length > 0
             && (
-              <ChplCmsLookupLoading columns={headers.length} rows={Math.max(cmsIds.length, 3)} />
-            )}
-          { finishedLoading && listings.length > 0
-          && (
-            <Card>
-              <CardContent>
-                <Box display="flex" flexDirection="column" gap="16px">
-                  <Box sx={styles.tableResultsHeaderContainer}>
-                    <ButtonGroup size="small" sx={styles.wrap}>
-                      <Button
-                        color="secondary"
-                        variant="contained"
-                        fullWidth
-                        id="download-listing-data"
-                        onClick={downloadListingData}
-                        endIcon={<CloudDownloadOutlinedIcon />}
-                      >
-                        Download Result
-                        { listings.length !== 1 ? 's' : '' }
-                      </Button>
-                    </ButtonGroup>
-                  </Box>
-                  <TableContainer sx={styles.tableContainer} component={Paper}>
-                    <Table
-                      stickyHeader
-                      aria-label="CMS ID Listing Data table"
-                    >
-                      <ChplSortableHeaders
-                        headers={headers}
+              <Card>
+                <CardContent>
+                  <Box display="flex" flexDirection="column" gap="16px">
+                    <Box sx={styles.tableResultsHeaderContainer}>
+                      <ButtonGroup size="small" sx={styles.wrap}>
+                        <Button
+                          color="secondary"
+                          variant="contained"
+                          fullWidth
+                          id="download-listing-data"
+                          onClick={downloadListingData}
+                          endIcon={<CloudDownloadOutlinedIcon />}
+                        >
+                          Download Result
+                          { listings.length !== 1 ? 's' : '' }
+                        </Button>
+                      </ButtonGroup>
+                    </Box>
+                    <TableContainer sx={styles.tableContainer} component={Paper}>
+                      <Table
                         stickyHeader
-                      />
-                      <TableBody>
-                        { listings
-                          .map((item) => (
-                            <TableRow key={`${item.certificationId}-${item.id}`}>
-                              <TableCell>{ item.certificationId }</TableCell>
-                              <TableCell>{ item.name }</TableCell>
-                              <TableCell>{ item.version }</TableCell>
-                              <TableCell>{ item.vendor }</TableCell>
-                              <TableCell>
-                                <ChplLink
-                                  href={`#/listing/${item.id}`}
-                                  text={item.chplProductNumber}
-                                  analytics={{
-                                    ...analytics,
-                                    event: 'Go to Listing Details Page',
-                                    label: item.chplProductNumber,
-                                    aggregationName: item.name,
-                                  }}
-                                  external={false}
-                                  router={{ sref: 'listing', params: { id: item.id } }}
-                                />
-                              </TableCell>
-                            </TableRow>
-                          ))}
-                      </TableBody>
-                    </Table>
-                  </TableContainer>
-                </Box>
-              </CardContent>
-            </Card>
-          )}
+                        aria-label="CMS ID Listing Data table"
+                      >
+                        <ChplSortableHeaders
+                          headers={headers}
+                          stickyHeader
+                        />
+                        <TableBody>
+                          { listings
+                            .map((item) => (
+                              <TableRow key={`${item.certificationId}-${item.id}`}>
+                                <TableCell>{ item.certificationId }</TableCell>
+                                <TableCell>{ item.name }</TableCell>
+                                <TableCell>{ item.version }</TableCell>
+                                <TableCell>{ item.vendor }</TableCell>
+                                <TableCell>
+                                  <ChplLink
+                                    href={`#/listing/${item.id}`}
+                                    text={item.chplProductNumber}
+                                    analytics={{
+                                      ...analytics,
+                                      event: 'Go to Listing Details Page',
+                                      label: item.chplProductNumber,
+                                      aggregationName: item.name,
+                                    }}
+                                    external={false}
+                                    router={{ sref: 'listing', params: { id: item.id } }}
+                                  />
+                                </TableCell>
+                              </TableRow>
+                            ))}
+                        </TableBody>
+                      </Table>
+                    </TableContainer>
+                  </Box>
+                </CardContent>
+              </Card>
+            )}
+          </ChplSkeletonGate>
         </Box>
       </ChplPageBody>
     </>

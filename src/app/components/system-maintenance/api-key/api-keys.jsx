@@ -7,6 +7,7 @@ import ChplApiKeysView from './api-keys-view';
 
 import { useDeleteKey, useFetchApiKeys } from 'api/api-keys';
 import ChplSystemMaintenanceLoading from 'components/system-maintenance/system-maintenance-loading';
+import { ChplSkeletonGate } from 'components/util';
 import { eventTrack } from 'services/analytics.service';
 import { useAnalyticsContext } from 'shared/contexts';
 
@@ -43,35 +44,38 @@ function ChplApiKeys() {
     });
   };
 
-  if (isLoading) {
-    return (
-      <ChplSystemMaintenanceLoading
-        actions={1}
-        controls={2}
-        fieldGroups={[4]}
-        label="Loading API keys"
-      />
-    );
-  }
-
   return (
-    <Card>
-      <CardHeader
-        style={{ paddingLeft: '16px' }}
-        title={(
-          <>
-            API Keys
-            <CodeOutlinedIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
-          </>
-)}
-      />
-      <CardContent>
-        <ChplApiKeysView
-          apiKeys={apiKeys}
-          dispatch={handleDispatch}
+    <ChplSkeletonGate
+      isLoading={isLoading}
+      skeleton={(
+        <ChplSystemMaintenanceLoading
+          actions={1}
+          controls={2}
+          fieldGroups={[4]}
+          label="Loading API keys"
         />
-      </CardContent>
-    </Card>
+      )}
+    >
+      { () => (
+        <Card>
+          <CardHeader
+            style={{ paddingLeft: '16px' }}
+            title={(
+              <>
+                API Keys
+                <CodeOutlinedIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
+              </>
+    )}
+          />
+          <CardContent>
+            <ChplApiKeysView
+              apiKeys={apiKeys}
+              dispatch={handleDispatch}
+            />
+          </CardContent>
+        </Card>
+      )}
+    </ChplSkeletonGate>
   );
 }
 

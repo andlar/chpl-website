@@ -20,6 +20,7 @@ import {
   ChplPageBody,
   ChplPageHeader,
   ChplSkeletonCard,
+  ChplSkeletonGate,
 } from 'components/util';
 import { utilStyles } from 'themes';
 
@@ -183,49 +184,44 @@ function ChplReports() {
   // Both cards wait together, so neither appears beside a skeleton, and so do
   // the ONC-ACBs the scheduled reports are labelled with. The effects above copy
   // each result into state a render after it arrives, so wait for those too
-  if (acbQuery.isLoading || jobTypeQuery.isLoading || userQuery.isLoading
-      || (acbQuery.data?.acbs?.length > 0 && acbs.length === 0)
-      || (jobTypeQuery.data?.some((j) => j.group === 'chplJobs') && jobTypes.length === 0)
-      || (userQuery.data?.length > 0 && userTriggers.length === 0)) {
-    return (
-      <>
-        <ChplPageHeader text="Scheduled Reports" />
-        <ChplPageBody>
-          <ChplReportsLoading />
-        </ChplPageBody>
-      </>
-    );
-  }
+  const isLoading = acbQuery.isLoading || jobTypeQuery.isLoading || userQuery.isLoading
+    || (acbQuery.data?.acbs?.length > 0 && acbs.length === 0)
+    || (jobTypeQuery.data?.some((j) => j.group === 'chplJobs') && jobTypes.length === 0)
+    || (userQuery.data?.length > 0 && userTriggers.length === 0);
 
   return (
     <>
       <ChplPageHeader text="Scheduled Reports" />
       <ChplPageBody>
-        { !job
-          && (
-            <Box sx={styles.containerTrigger}>
-              <ChplUserTriggersView
-                acbs={acbs}
-                triggers={userTriggers}
-                dispatch={handleDispatch}
-              />
-              { jobTypes.length > 0
-                && (
-                  <ChplReportJobTypesView
-                    jobTypes={jobTypes}
+        <ChplSkeletonGate isLoading={isLoading} skeleton={<ChplReportsLoading />}>
+          <>
+            { !job
+              && (
+                <Box sx={styles.containerTrigger}>
+                  <ChplUserTriggersView
+                    acbs={acbs}
+                    triggers={userTriggers}
                     dispatch={handleDispatch}
                   />
-                )}
-            </Box>
-          )}
-        { job
-          && (
-            <ChplJobEdit
-              acbs={acbs}
-              job={job}
-              dispatch={handleDispatch}
-            />
-          )}
+                  { jobTypes.length > 0
+                    && (
+                      <ChplReportJobTypesView
+                        jobTypes={jobTypes}
+                        dispatch={handleDispatch}
+                      />
+                    )}
+                </Box>
+              )}
+            { job
+              && (
+                <ChplJobEdit
+                  acbs={acbs}
+                  job={job}
+                  dispatch={handleDispatch}
+                />
+              )}
+          </>
+        </ChplSkeletonGate>
       </ChplPageBody>
     </>
   );

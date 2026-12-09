@@ -10,7 +10,7 @@ import {
 import { string } from 'prop-types';
 
 import { usePostConfirmApiKey } from 'api/api-keys';
-import { ChplSkeletonCard } from 'components/util';
+import { ChplSkeletonCard, ChplSkeletonGate } from 'components/util';
 import { utilStyles } from 'themes';
 
 const styles = {
@@ -88,11 +88,7 @@ function ChplApiKeyConfirm({ hash }) {
   }, []);
 
   // Without this, "Your API key is:" shows with no key until the request answers
-  if (isConfirming) {
-    return <ChplApiKeyConfirmLoading />;
-  }
-
-  return (
+  const renderConfirmation = () => (
     <Box sx={styles.grid}>
       <Box sx={styles.centeredGridItem}>
         <Card>
@@ -131,6 +127,15 @@ function ChplApiKeyConfirm({ hash }) {
         </Card>
       </Box>
     </Box>
+  );
+
+  return (
+    <ChplSkeletonGate
+      isLoading={isConfirming}
+      skeleton={<ChplApiKeyConfirmLoading />}
+    >
+      { renderConfirmation }
+    </ChplSkeletonGate>
   );
 }
 

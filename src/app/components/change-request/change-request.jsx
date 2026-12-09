@@ -31,6 +31,7 @@ import {
   ChplAvatar,
   ChplLink,
   ChplSkeletonCard,
+  ChplSkeletonGate,
   ChplTextField,
 } from 'components/util';
 import { eventTrack } from 'services/analytics.service';
@@ -498,213 +499,216 @@ function ChplChangeRequest({ changeRequest: { id }, dispatch }) {
     isSaveDisabled: hasErrors,
   }, !!changeRequest);
 
-  if (!changeRequest) {
-    return <ChplChangeRequestLoading />;
-  }
-
   const changeRequestState = {
     changeRequest,
     setChangeRequest,
   };
 
   return (
-    <ChangeRequestContext.Provider value={changeRequestState}>
-      <FormGroupContext.Provider value={group}>
-        { isConfirming
-          && (
-            <ChplActionBarConfirmation
-              dispatch={handleConfirmation}
-              pendingMessage={confirmationMessage}
-            />
-          )}
-        <Card sx={styles.productCard}>
-          <Box sx={styles.cardHeaderContainer}>
-            <ChplAvatar
-              text={changeRequest.developer.name}
-            />
-            <Typography gutterBottom sx={styles.cardHeader} variant="h4">
-              { isEditing ? 'Edit ' : '' }
-              {changeRequest.changeRequestType.name}
-            </Typography>
-          </Box>
-          <CardContent sx={styles.cardContentContainer}>
-            <Box sx={styles.cardSubHeaderContainer}>
-              <div>
-                <Typography gutterBottom variant="subtitle2">Developer:</Typography>
-                <Typography variant="body1">{changeRequest.developer.name}</Typography>
-              </div>
-              <div>
-                <Typography gutterBottom variant="subtitle2">Creation Date:</Typography>
-                <Typography variant="body1">{getDisplayDateFormat(changeRequest.submittedDateTime)}</Typography>
-              </div>
-              <div>
-                <Typography gutterBottom variant="subtitle2">Request Status:</Typography>
-                <Typography variant="body1">{changeRequest.currentStatus.changeRequestStatusType.name}</Typography>
-              </div>
-              <div>
-                <Typography gutterBottom variant="subtitle2">Time Since Last Status Change:</Typography>
-                <Typography variant="body1">
-                  <Moment
-                    withTitle
-                    titleFormat="DD MMM yyyy"
-                    fromNow
-                  >
-                    {changeRequest.currentStatus.statusChangeDateTime}
-                  </Moment>
+    <ChplSkeletonGate
+      isLoading={!changeRequest}
+      skeleton={<ChplChangeRequestLoading />}
+    >
+      { () => (
+        <ChangeRequestContext.Provider value={changeRequestState}>
+          <FormGroupContext.Provider value={group}>
+            { isConfirming
+              && (
+                <ChplActionBarConfirmation
+                  dispatch={handleConfirmation}
+                  pendingMessage={confirmationMessage}
+                />
+              )}
+            <Card sx={styles.productCard}>
+              <Box sx={styles.cardHeaderContainer}>
+                <ChplAvatar
+                  text={changeRequest.developer.name}
+                />
+                <Typography gutterBottom sx={styles.cardHeader} variant="h4">
+                  { isEditing ? 'Edit ' : '' }
+                  {changeRequest.changeRequestType.name}
                 </Typography>
-              </div>
-              <div>
-                <Typography gutterBottom variant="subtitle2">
-                  Associated ONC-ACB
-                  { changeRequest.certificationBodies.length !== 1 ? 's' : ''}
-                </Typography>
-                { changeRequest.certificationBodies.length > 0
-                  ? (
-                    <ul>
-                      {changeRequest.certificationBodies.map((acb) => (
-                        <li key={acb.name}>{acb.name}</li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <Typography variant="body1">
-                      None
-                    </Typography>
-                  )}
-              </div>
-              { changeRequest.details.listing?.id
-                && (
+              </Box>
+              <CardContent sx={styles.cardContentContainer}>
+                <Box sx={styles.cardSubHeaderContainer}>
                   <div>
-                    <Typography gutterBottom variant="subtitle2">CHPL Product Number:</Typography>
-                    <Typography>
-                      <ChplLink
-                        href={`#/listing/${changeRequest.details.listing.id}`}
-                        text={changeRequest.details.listing.chplProductNumber}
-                        analytics={{
-                          ...analytics,
-                          event: 'Navigate to Listing Details Page',
-                          label: changeRequest.details.listing.chplProductNumber,
-                          aggregationName: changeRequest.details.listing.product.name,
-                        }}
-                        external={false}
-                        router={{ sref: 'listing', params: { id: changeRequest.details.listing.id } }}
-                      />
+                    <Typography gutterBottom variant="subtitle2">Developer:</Typography>
+                    <Typography variant="body1">{changeRequest.developer.name}</Typography>
+                  </div>
+                  <div>
+                    <Typography gutterBottom variant="subtitle2">Creation Date:</Typography>
+                    <Typography variant="body1">{getDisplayDateFormat(changeRequest.submittedDateTime)}</Typography>
+                  </div>
+                  <div>
+                    <Typography gutterBottom variant="subtitle2">Request Status:</Typography>
+                    <Typography variant="body1">{changeRequest.currentStatus.changeRequestStatusType.name}</Typography>
+                  </div>
+                  <div>
+                    <Typography gutterBottom variant="subtitle2">Time Since Last Status Change:</Typography>
+                    <Typography variant="body1">
+                      <Moment
+                        withTitle
+                        titleFormat="DD MMM yyyy"
+                        fromNow
+                      >
+                        {changeRequest.currentStatus.statusChangeDateTime}
+                      </Moment>
                     </Typography>
                   </div>
-                )}
-            </Box>
-            { !isEditing
-              && (
-                <>
-                  { getChangeRequestViewDetails(changeRequest) }
-                </>
-              )}
-            { isEditing
-              && (
-                <>
-                  <Divider />
-                  <Box sx={styles.cardContentChangeRequest}>
-                    <div>
-                      { getChangeRequestEditDetails(changeRequest, formik.values.changeRequestStatusType?.name === 'Accepted') }
-                    </div>
-                    <Box sx={styles.actionsContainer}>
-                      <Box sx={styles.actionSubContainer}>
-                        <Typography variant="subtitle1">Change Request change data</Typography>
-                        <Typography variant="subtitle2">
-                          { changeRequest.certificationBodies.length > 1
-                            && (
-                              <>
-                                This Change Request requires ONC-ACB coordination
-                              </>
-                            )}
+                  <div>
+                    <Typography gutterBottom variant="subtitle2">
+                      Associated ONC-ACB
+                      { changeRequest.certificationBodies.length !== 1 ? 's' : ''}
+                    </Typography>
+                    { changeRequest.certificationBodies.length > 0
+                      ? (
+                        <ul>
+                          {changeRequest.certificationBodies.map((acb) => (
+                            <li key={acb.name}>{acb.name}</li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <Typography variant="body1">
+                          None
                         </Typography>
+                      )}
+                  </div>
+                  { changeRequest.details.listing?.id
+                    && (
+                      <div>
+                        <Typography gutterBottom variant="subtitle2">CHPL Product Number:</Typography>
+                        <Typography>
+                          <ChplLink
+                            href={`#/listing/${changeRequest.details.listing.id}`}
+                            text={changeRequest.details.listing.chplProductNumber}
+                            analytics={{
+                              ...analytics,
+                              event: 'Navigate to Listing Details Page',
+                              label: changeRequest.details.listing.chplProductNumber,
+                              aggregationName: changeRequest.details.listing.product.name,
+                            }}
+                            external={false}
+                            router={{ sref: 'listing', params: { id: changeRequest.details.listing.id } }}
+                          />
+                        </Typography>
+                      </div>
+                    )}
+                </Box>
+                { !isEditing
+                  && (
+                    <>
+                      { getChangeRequestViewDetails(changeRequest) }
+                    </>
+                  )}
+                { isEditing
+                  && (
+                    <>
+                      <Divider />
+                      <Box sx={styles.cardContentChangeRequest}>
                         <div>
-                          <Typography variant="subtitle2">Current status</Typography>
-                          <Typography>{changeRequest.currentStatus.changeRequestStatusType.name}</Typography>
+                          { getChangeRequestEditDetails(changeRequest, formik.values.changeRequestStatusType?.name === 'Accepted') }
                         </div>
-                        <div>
-                          <Typography variant="subtitle2">
-                            Associated ONC-ACB
-                            { changeRequest.certificationBodies.length !== 1 ? 's' : ''}
-                          </Typography>
-                          { changeRequest.certificationBodies.length > 0
-                            ? (
-                              <ul>
-                                {changeRequest.certificationBodies.map((acb) => (
-                                  <li key={acb.name}>{acb.name}</li>
-                                ))}
-                              </ul>
-                            ) : (
-                              <Typography>
-                                None
-                              </Typography>
-                            )}
-                        </div>
-                        {hasAnyRole(['chpl-developer'])
-                          ? (
-                            <Typography sx={styles.fullWidth}>
-                              {changeRequest.currentStatus.changeRequestStatusType.name === 'Pending Developer Action'
-                              && (
-                                <>
-                                  Status will be set to &quot;Pending ONC-ACB Action&quot;
-                                </>
-                              )}
-                              {changeRequest.currentStatus.changeRequestStatusType.name === 'Pending ONC-ACB Action'
-                              && (
-                                <>
-                                  No status change will occur
-                                </>
-                              )}
+                        <Box sx={styles.actionsContainer}>
+                          <Box sx={styles.actionSubContainer}>
+                            <Typography variant="subtitle1">Change Request change data</Typography>
+                            <Typography variant="subtitle2">
+                              { changeRequest.certificationBodies.length > 1
+                                && (
+                                  <>
+                                    This Change Request requires ONC-ACB coordination
+                                  </>
+                                )}
                             </Typography>
-                          ) : (
+                            <div>
+                              <Typography variant="subtitle2">Current status</Typography>
+                              <Typography>{changeRequest.currentStatus.changeRequestStatusType.name}</Typography>
+                            </div>
+                            <div>
+                              <Typography variant="subtitle2">
+                                Associated ONC-ACB
+                                { changeRequest.certificationBodies.length !== 1 ? 's' : ''}
+                              </Typography>
+                              { changeRequest.certificationBodies.length > 0
+                                ? (
+                                  <ul>
+                                    {changeRequest.certificationBodies.map((acb) => (
+                                      <li key={acb.name}>{acb.name}</li>
+                                    ))}
+                                  </ul>
+                                ) : (
+                                  <Typography>
+                                    None
+                                  </Typography>
+                                )}
+                            </div>
+                            {hasAnyRole(['chpl-developer'])
+                              ? (
+                                <Typography sx={styles.fullWidth}>
+                                  {changeRequest.currentStatus.changeRequestStatusType.name === 'Pending Developer Action'
+                                  && (
+                                    <>
+                                      Status will be set to &quot;Pending ONC-ACB Action&quot;
+                                    </>
+                                  )}
+                                  {changeRequest.currentStatus.changeRequestStatusType.name === 'Pending ONC-ACB Action'
+                                  && (
+                                    <>
+                                      No status change will occur
+                                    </>
+                                  )}
+                                </Typography>
+                              ) : (
+                                <ChplTextField
+                                  select
+                                  id="change-request-status-type"
+                                  name="changeRequestStatusType"
+                                  label="Select new Status"
+                                  sx={styles.fullWidth}
+                                  required
+                                  value={formik.values.changeRequestStatusType}
+                                  onChange={formik.handleChange}
+                                  onBlur={formik.handleBlur}
+                                  error={formik.touched.changeRequestStatusType && !!formik.errors.changeRequestStatusType}
+                                  helperText={formik.touched.changeRequestStatusType && formik.errors.changeRequestStatusType}
+                                >
+                                  { changeRequestStatusTypes
+                                    .map((item) => (
+                                      <MenuItem value={item} key={item.id}>{item.name}</MenuItem>
+                                    ))}
+                                </ChplTextField>
+                              )}
                             <ChplTextField
-                              select
-                              id="change-request-status-type"
-                              name="changeRequestStatusType"
-                              label="Select new Status"
+                              id="comment"
+                              name="comment"
+                              label="Reason for change"
+                              margin="none"
                               sx={styles.fullWidth}
-                              required
-                              value={formik.values.changeRequestStatusType}
+                              required={isReasonRequired()}
+                              disabled={isReasonDisabled()}
+                              multiline
+                              value={formik.values.comment}
                               onChange={formik.handleChange}
                               onBlur={formik.handleBlur}
-                              error={formik.touched.changeRequestStatusType && !!formik.errors.changeRequestStatusType}
-                              helperText={formik.touched.changeRequestStatusType && formik.errors.changeRequestStatusType}
-                            >
-                              { changeRequestStatusTypes
-                                .map((item) => (
-                                  <MenuItem value={item} key={item.id}>{item.name}</MenuItem>
-                                ))}
-                            </ChplTextField>
-                          )}
-                        <ChplTextField
-                          id="comment"
-                          name="comment"
-                          label="Reason for change"
-                          margin="none"
-                          sx={styles.fullWidth}
-                          required={isReasonRequired()}
-                          disabled={isReasonDisabled()}
-                          multiline
-                          value={formik.values.comment}
-                          onChange={formik.handleChange}
-                          onBlur={formik.handleBlur}
-                          error={formik.touched.comment && !!formik.errors.comment}
-                          helperText={formik.touched.comment && formik.errors.comment}
-                          minRows={4}
-                        />
+                              error={formik.touched.comment && !!formik.errors.comment}
+                              helperText={formik.touched.comment && formik.errors.comment}
+                              minRows={4}
+                            />
+                          </Box>
+                        </Box>
                       </Box>
-                    </Box>
-                  </Box>
-                </>
-              )}
-            <Divider />
-            <ChplChangeRequestHistory
-              changeRequest={changeRequest}
-            />
-          </CardContent>
-        </Card>
-        <ChplActionBar dispatch={handleDispatch} />
-      </FormGroupContext.Provider>
-    </ChangeRequestContext.Provider>
+                    </>
+                  )}
+                <Divider />
+                <ChplChangeRequestHistory
+                  changeRequest={changeRequest}
+                />
+              </CardContent>
+            </Card>
+            <ChplActionBar dispatch={handleDispatch} />
+          </FormGroupContext.Provider>
+        </ChangeRequestContext.Provider>
+      )}
+    </ChplSkeletonGate>
   );
 }
 

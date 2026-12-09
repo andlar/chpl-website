@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Button,
   Card,
   CardContent,
   CardHeader,
@@ -19,6 +18,7 @@ import {
   usePutUcdProcess,
 } from 'api/standards';
 import ChplSystemMaintenanceLoading from 'components/system-maintenance/system-maintenance-loading';
+import { ChplSkeletonGate } from 'components/util';
 
 function ChplUcdProcesses() {
   const { data, isLoading, isSuccess } = useFetchUcdProcesses();
@@ -30,14 +30,13 @@ function ChplUcdProcesses() {
   const [errors, setErrors] = useState([]);
   const [ucdProcesses, setUcdProcesses] = useState([]);
   const [isProcessing, setIsProcessing] = useState(false);
-  let handleDispatch;
 
   useEffect(() => {
     if (isLoading || !isSuccess) { return; }
     setUcdProcesses(data);
   }, [data, isLoading, isSuccess]);
 
-  handleDispatch = ({ action, payload }) => {
+  const handleDispatch = ({ action, payload }) => {
     switch (action) {
       case 'cancel':
         setActiveUcdProcess(undefined);
@@ -123,37 +122,40 @@ function ChplUcdProcesses() {
     );
   }
 
-  if (isLoading) {
-    return (
-      <ChplSystemMaintenanceLoading
-        editable
-        label="Loading UCD processes"
-      />
-    );
-  }
-
   return (
-    <Card>
-      <CardHeader
-        style={{ paddingLeft: '16px' }}
-        title={(
-          <>
-            UCD Processes
-            <TouchAppOutlinedIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
-          </>
-)}
-      />
-      <CardContent>
-        { (deleteUcdProcess.isLoading || postUcdProcess.isLoading || putUcdProcess.isLoading)
-          && (
-            <CircularProgress />
-          )}
-        <ChplUcdProcessesView
-          ucdProcesses={ucdProcesses}
-          dispatch={handleDispatch}
+    <ChplSkeletonGate
+      isLoading={isLoading}
+      skeleton={(
+        <ChplSystemMaintenanceLoading
+          editable
+          label="Loading UCD processes"
         />
-      </CardContent>
-    </Card>
+      )}
+    >
+      { () => (
+        <Card>
+          <CardHeader
+            style={{ paddingLeft: '16px' }}
+            title={(
+              <>
+                UCD Processes
+                <TouchAppOutlinedIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
+              </>
+    )}
+          />
+          <CardContent>
+            { (deleteUcdProcess.isLoading || postUcdProcess.isLoading || putUcdProcess.isLoading)
+              && (
+                <CircularProgress />
+              )}
+            <ChplUcdProcessesView
+              ucdProcesses={ucdProcesses}
+              dispatch={handleDispatch}
+            />
+          </CardContent>
+        </Card>
+      )}
+    </ChplSkeletonGate>
   );
 }
 

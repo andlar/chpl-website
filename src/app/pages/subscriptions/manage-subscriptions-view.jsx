@@ -20,6 +20,7 @@ import {
   ChplResultsUpdating,
   ChplSearchResultCard,
   ChplSearchResultControls,
+  ChplSkeletonGate,
   ChplSortControls,
   useResultsUpdating,
 } from 'components/util';
@@ -203,9 +204,10 @@ function ChplManageSubscriptionsView({ analytics }) {
           placeholder="Search by Subscriber Email or CHPL Product Number..."
         />
         <ChplFilterLayout>
-          { isLoading && (<ChplLoadingCards title fieldGroups={[2, [{ flex: '2 1 320px' }, { lines: 3 }]]} actions={0} controls={1} />)}
-          { !isLoading
-          && (
+          <ChplSkeletonGate
+            isLoading={isLoading}
+            skeleton={<ChplLoadingCards title fieldGroups={[2, [{ flex: '2 1 320px' }, { lines: 3 }]]} actions={0} controls={1} />}
+          >
             <>
               <ChplSearchResultControls
                 recordCount={recordCount}
@@ -279,7 +281,7 @@ function ChplManageSubscriptionsView({ analytics }) {
                   )}
               </ChplResultsUpdating>
             </>
-          )}
+          </ChplSkeletonGate>
         </ChplFilterLayout>
       </Box>
     </Card>

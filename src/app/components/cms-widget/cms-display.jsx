@@ -32,7 +32,12 @@ import createPdf from './cms-pdf';
 import { useFetchCmsIdAnalysis, useFetchCmsIdPdf, usePostCreateCmsId } from 'api/cms';
 import { openWidget } from 'components/action-widget/widget.slice';
 import { clearCmsListings, removeCmsListing, setCompareListings } from 'components/browser/browserInfo.slice';
-import { ChplEllipsis, ChplLink, ChplTooltip } from 'components/util';
+import {
+  ChplEllipsis,
+  ChplLink,
+  ChplSkeletonGate,
+  ChplTooltip,
+} from 'components/util';
 import { eventTrack } from 'services/analytics.service';
 import { compareStrings } from 'services/sort.service';
 import { FlagContext } from 'shared/contexts';
@@ -497,15 +502,7 @@ function ChplCmsDisplay({ onClose }) {
 
   // Each change to the selected products is a new query, and nothing real
   // appears until its analysis does; the analysis still in state is stale
-  if (isLoadingAnalysis) {
-    return (
-      <CardContent sx={[styles.cardcontentPadding, styles.mainCardContent]}>
-        <ChplCmsDisplayLoading products={listings.length} />
-      </CardContent>
-    );
-  }
-
-  return (
+  const renderDisplay = () => (
     <CardContent sx={[styles.cardcontentPadding, styles.mainCardContent]}>
       <Box sx={styles.stickyWidgetHeader}>
         <Typography variant="h2">
@@ -732,6 +729,19 @@ function ChplCmsDisplay({ onClose }) {
       </Box>
       <ChplCmsWidgetHelpFooter />
     </CardContent>
+  );
+
+  return (
+    <ChplSkeletonGate
+      isLoading={isLoadingAnalysis}
+      skeleton={(
+        <CardContent sx={[styles.cardcontentPadding, styles.mainCardContent]}>
+          <ChplCmsDisplayLoading products={listings.length} />
+        </CardContent>
+      )}
+    >
+      { renderDisplay }
+    </ChplSkeletonGate>
   );
 }
 

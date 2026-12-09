@@ -1,10 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-} from '@mui/material';
+import { Card, CardContent, CardHeader } from '@mui/material';
 import SettingsEthernetIcon from '@mui/icons-material/SettingsEthernet';
 import { useSnackbar } from 'notistack';
 
@@ -19,6 +14,7 @@ import {
   usePutCodeSet,
 } from 'api/standards';
 import ChplSystemMaintenanceLoading from 'components/system-maintenance/system-maintenance-loading';
+import { ChplSkeletonGate } from 'components/util';
 
 function ChplCodeSets() {
   const { data, isLoading, isSuccess } = useFetchCodeSets();
@@ -32,7 +28,6 @@ function ChplCodeSets() {
   const [errors, setErrors] = useState([]);
   const [isProcessing, setIsProcessing] = useState(false);
   const [codeSets, setCodeSets] = useState([]);
-  let handleDispatch;
 
   useEffect(() => {
     if (isLoading || !isSuccess) { return; }
@@ -44,7 +39,7 @@ function ChplCodeSets() {
     setCriterionOptions(criterionOptionsQuery.data);
   }, [criterionOptionsQuery.data, criterionOptionsQuery.isLoading, criterionOptionsQuery.isSuccess]);
 
-  handleDispatch = ({ action, payload }) => {
+  const handleDispatch = ({ action, payload }) => {
     switch (action) {
       case 'cancel':
         setActiveCodeSet(undefined);
@@ -131,34 +126,37 @@ function ChplCodeSets() {
     );
   }
 
-  if (isLoading) {
-    return (
-      <ChplSystemMaintenanceLoading
-        editable
-        fieldGroups={[3, 1]}
-        label="Loading code sets"
-      />
-    );
-  }
-
   return (
-    <Card>
-      <CardHeader
-        style={{ paddingLeft: '16px' }}
-        title={(
-          <>
-            Code Sets
-            <SettingsEthernetIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
-          </>
-)}
-      />
-      <CardContent>
-        <ChplCodeSetsView
-          codeSets={codeSets}
-          dispatch={handleDispatch}
+    <ChplSkeletonGate
+      isLoading={isLoading}
+      skeleton={(
+        <ChplSystemMaintenanceLoading
+          editable
+          fieldGroups={[3, 1]}
+          label="Loading code sets"
         />
-      </CardContent>
-    </Card>
+      )}
+    >
+      { () => (
+        <Card>
+          <CardHeader
+            style={{ paddingLeft: '16px' }}
+            title={(
+              <>
+                Code Sets
+                <SettingsEthernetIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
+              </>
+    )}
+          />
+          <CardContent>
+            <ChplCodeSetsView
+              codeSets={codeSets}
+              dispatch={handleDispatch}
+            />
+          </CardContent>
+        </Card>
+      )}
+    </ChplSkeletonGate>
   );
 }
 

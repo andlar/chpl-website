@@ -1,7 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
 import {
   Box,
-  Button,
   Card,
   CardContent,
   CardHeader,
@@ -24,6 +23,7 @@ import {
   usePostOneTimeTrigger,
 } from 'api/jobs';
 import ChplSystemMaintenanceLoading, { ChplSystemMaintenanceResults } from 'components/system-maintenance/system-maintenance-loading';
+import { ChplSkeletonGate } from 'components/util';
 import { UserContext } from 'shared/contexts';
 import { palette } from 'themes';
 
@@ -82,7 +82,6 @@ function ChplJobs() {
   const [job, setJob] = useState(undefined);
   const [jobTypes, setJobTypes] = useState([]);
   const [systemTriggers, setSystemTriggers] = useState([]);
-  let handleDispatch;
 
   useEffect(() => {
     if (jobTypeQuery.isLoading || !jobTypeQuery.isSuccess) { return; }
@@ -94,7 +93,7 @@ function ChplJobs() {
     setSystemTriggers(systemQuery.data);
   }, [systemQuery.data, systemQuery.isLoading, systemQuery.isSuccess]);
 
-  handleDispatch = ({ action, payload }) => {
+  const handleDispatch = ({ action, payload }) => {
     let apiAction;
     let message;
     let updated = { ...payload };
@@ -172,42 +171,43 @@ function ChplJobs() {
   }
 
   // isInitialLoading, since the system triggers query is disabled for anyone but an admin
-  if (systemQuery.isInitialLoading || jobTypeQuery.isLoading) {
-    return (
-      <ChplSystemJobsLoading showTriggers={hasAnyRole(['chpl-admin'])} />
-    );
-  }
-
   return (
-    <Card>
-      <CardHeader
-        style={{ paddingLeft: '16px' }}
-        title={(
-          <>
-            System Jobs
-            <PlayArrowOutlinedIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
-          </>
-        )}
-      />
-      <CardContent>
-        <Box sx={styles.container}>
-          { systemQuery.isSuccess
-            && (
-              <ChplSystemTriggersView
-                triggers={systemTriggers}
-                dispatch={handleDispatch}
-              />
+    <ChplSkeletonGate
+      isLoading={systemQuery.isInitialLoading || jobTypeQuery.isLoading}
+      skeleton={<ChplSystemJobsLoading showTriggers={hasAnyRole(['chpl-admin'])} />}
+    >
+      { () => (
+        <Card>
+          <CardHeader
+            style={{ paddingLeft: '16px' }}
+            title={(
+              <>
+                System Jobs
+                <PlayArrowOutlinedIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
+              </>
             )}
-          { jobTypeQuery.isSuccess && jobTypes.length > 0
-            && (
-              <ChplSystemJobTypesView
-                jobTypes={jobTypes}
-                dispatch={handleDispatch}
-              />
-            )}
-        </Box>
-      </CardContent>
-    </Card>
+          />
+          <CardContent>
+            <Box sx={styles.container}>
+              { systemQuery.isSuccess
+                && (
+                  <ChplSystemTriggersView
+                    triggers={systemTriggers}
+                    dispatch={handleDispatch}
+                  />
+                )}
+              { jobTypeQuery.isSuccess && jobTypes.length > 0
+                && (
+                  <ChplSystemJobTypesView
+                    jobTypes={jobTypes}
+                    dispatch={handleDispatch}
+                  />
+                )}
+            </Box>
+          </CardContent>
+        </Card>
+      )}
+    </ChplSkeletonGate>
   );
 }
 

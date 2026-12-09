@@ -1,16 +1,12 @@
-import React, { useContext, useEffect, useState } from 'react';
-import {
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-} from '@mui/material';
+import React, { useEffect, useState } from 'react';
+import { Card, CardContent, CardHeader } from '@mui/material';
 import DataUsageOutlinedIcon from '@mui/icons-material/DataUsageOutlined';
 
 import ChplTestDataView from './test-data-view';
 
 import { useFetchTestData } from 'api/standards';
 import ChplSystemMaintenanceLoading from 'components/system-maintenance/system-maintenance-loading';
+import { ChplSkeletonGate } from 'components/util';
 
 function ChplTestData() {
   const { data, isLoading, isSuccess } = useFetchTestData();
@@ -21,33 +17,36 @@ function ChplTestData() {
     setTestData(data);
   }, [data, isLoading, isSuccess]);
 
-  if (isLoading) {
-    return (
-      <ChplSystemMaintenanceLoading
-        controls={0}
-        fieldGroups={[1]}
-        label="Loading test data"
-      />
-    );
-  }
-
   return (
-    <Card>
-      <CardHeader
-        style={{ paddingLeft: '16px' }}
-        title={(
-          <>
-            Test Data
-            <DataUsageOutlinedIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
-          </>
-)}
-      />
-      <CardContent>
-        <ChplTestDataView
-          testData={testData}
+    <ChplSkeletonGate
+      isLoading={isLoading}
+      skeleton={(
+        <ChplSystemMaintenanceLoading
+          controls={0}
+          fieldGroups={[1]}
+          label="Loading test data"
         />
-      </CardContent>
-    </Card>
+      )}
+    >
+      { () => (
+        <Card>
+          <CardHeader
+            style={{ paddingLeft: '16px' }}
+            title={(
+              <>
+                Test Data
+                <DataUsageOutlinedIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
+              </>
+    )}
+          />
+          <CardContent>
+            <ChplTestDataView
+              testData={testData}
+            />
+          </CardContent>
+        </Card>
+      )}
+    </ChplSkeletonGate>
   );
 }
 
