@@ -169,6 +169,16 @@ module.exports = (env) => {
         },
       },
     };
+    // TEMPORARY (OCD-5614): `yarn start --env.skeletonPreview` turns on the
+    // skeleton preview. The container's entrypoint writes env-config.js; the dev
+    // server has no such file, so it answers for it here
+    if (env.skeletonPreview) {
+      config.devServer.before = (app) => {
+        app.get('/env-config.js', (req, res) => {
+          res.type('application/javascript').send('window.__env = window.__env || {};\nwindow.__env.SKELETON_PREVIEW = true;\n');
+        });
+      };
+    }
   }
   return config;
 };

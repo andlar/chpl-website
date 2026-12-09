@@ -23,6 +23,7 @@ All of these are exported from `components/util`.
 | `ChplLoadingCards` | Results pages built from `ChplSearchResultCard`. Describe the page's own card with `title`, `fieldGroups`, `actions` and `controls` (see below). |
 | `ChplLoadingTable` | A table of shapes. It's framed by default; set `framed={false}` when it's inside another skeleton card. |
 | `ChplPowerBiReport` | A PowerBI report's iframe, held behind a skeleton card until it loads. Set `announce={false}` when the page has one status for several reports. |
+| `ChplSkeletonGate` | Shows a skeleton while `isLoading` is true, then the content. Pass the content as a function when it reads data that doesn't exist until loading finishes. |
 | `ChplResultsUpdating` | Not a skeleton: results already on screen while a new sort, page or filter loads (rule 5). |
 
 ### Describing a results card
@@ -62,11 +63,12 @@ A skeleton stands in for content that's arriving. It doesn't replace a loader th
 3. **Render it in place of the part that waits**, inside the real page, rather than returning it early in place of the whole page (rule 3):
 
    ```jsx
-   { isLoading && <ChplOverviewAnnouncementsLoading /> }
-   { !isLoading && ( ...the announcements... ) }
+   <ChplSkeletonGate isLoading={isLoading} skeleton={<ChplOverviewAnnouncementsLoading />}>
+     { () => ( ...the announcements... ) }
+   </ChplSkeletonGate>
    ```
 
-   An early return is only right when everything the container renders waits on data, such as a single data card.
+   Gate only the part that waits. When the whole body waits, put the gate inside `ChplPageBody` and keep the real `ChplPageHeader` outside it, as `reports.jsx` does. Wrap the whole page only when its header is data, such as a listing's or developer's name.
 
 4. **Write tests**, a `*.test.jsx` covering both sides: the skeleton shows while loading (find it by `role="status"`), and the real content shows once the data arrives. Also cover any empty or error state the skeleton now has to get out of the way of.
 
@@ -81,6 +83,31 @@ The project is on react-query v4. Four things there decide what to wait on:
 - **Third-party widgets that load their own data:** render the widget hidden behind its skeleton until it reports that it's done, and set a timeout so a failure still shows the widget's own error. Swagger UI on the API page does this with `onComplete`. PowerBI reports are cross-origin, so `ChplPowerBiReport` can only wait for the iframe's load; PowerBI's own spinner takes over from there.
 
 While a page's code downloads, the content area shows the shared spinner from `AppRoot`'s `Suspense` boundary. Skeletons cover waiting for data, not for code.
+
+## Previewing skeletons
+
+The skeleton preview is a temporary design aid for OCD-5614. It lets you show any page's skeleton on demand, so you can compare it with the loaded page.
+
+### Turning it on
+
+- **Locally:** run `yarn start --env.skeletonPreview`. The dev server then serves an `env-config.js` that turns the preview on.
+- **In the container:** set `SKELETON_PREVIEW=true`. The entrypoint writes it into `env-config.js`. Any other value, or no value, leaves the preview off.
+
+When the preview is off, every page loads as usual and the button doesn't appear.
+
+### Using it
+
+On a page with a skeleton, a button in the bottom-right corner shows the current mode. It moves up while the action bar is on screen. Each click moves to the next mode:
+
+| Mode | What the page shows |
+|---|---|
+| Normal | The usual flow: the skeleton until the data arrives, then the content |
+| On | The skeleton, even after the data has arrived |
+| Overlay | The loaded content with its skeleton drawn over it at half opacity, so you can see anything that would move when the data arrives |
+
+Every page opens in normal mode. A change of filters or sort on the same page keeps the current mode.
+
+A page appears in the preview when one of its skeletons calls `useSkeletonPreview`. `ChplSkeletonGate`, `ChplPowerBiReport` and `FilterProvider` call it, and so do the API page and listing history, which hold their content on screen while they load. In overlay mode, the filter search bar and chips and the listing history stay real.
 
 ## Pages with skeletons
 

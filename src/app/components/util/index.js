@@ -17,6 +17,7 @@ import ChplLoadingSpinner from './chpl-loading-spinner';
 import ChplResultsUpdating from './chpl-results-updating';
 import ChplRouteLoading from './chpl-route-loading';
 import ChplSkeletonCard from './chpl-skeleton-card';
+import ChplSkeletonGate from './chpl-skeleton-gate';
 import ChplSortControls from './chpl-sort-controls';
 import { ChplSortableHeaders } from './sortable-headers';
 import ChplSearchResultCard from './chpl-search-result-card';
@@ -26,6 +27,7 @@ import ChplTooltip from './chpl-tooltip';
 import ChplUpdateIndicator from './update-indicator';
 import InternalScrollButton from './internal-scroll-button';
 import SnackbarWrapper from './snackbar-wrapper';
+import { ChplSkeletonPreviewFab, SkeletonPreviewProvider, useSkeletonPreview } from './skeleton-preview';
 import useResultsUpdating from './use-results-updating';
 
 export {
@@ -48,6 +50,8 @@ export {
   ChplResultsUpdating,
   ChplRouteLoading,
   ChplSkeletonCard,
+  ChplSkeletonGate,
+  ChplSkeletonPreviewFab,
   ChplSearchResultCard,
   ChplSearchResultControls,
   ChplSortControls,
@@ -56,6 +60,8 @@ export {
   ChplTooltip,
   ChplUpdateIndicator,
   InternalScrollButton,
+  SkeletonPreviewProvider,
   SnackbarWrapper,
   useResultsUpdating,
+  useSkeletonPreview,
 };
