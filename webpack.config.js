@@ -159,6 +159,10 @@ module.exports = (env) => {
     config.devServer = {
       clientLogLevel: 'silent',
       disableHostCheck: true,
+      // webpack-dev-server 3 only adds its live-reload client for a `web` target,
+      // but webpack 5 resolves the target to `browserslist` (from .browserslistrc)
+      // before the dev server looks, so without this the page never reloads
+      injectClient: true,
       liveReload: true,
       port: 3000,
       proxy: {
