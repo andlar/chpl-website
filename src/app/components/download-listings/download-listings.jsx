@@ -126,7 +126,11 @@ const parseSvapCsv = ({ svaps }, data) => {
     .join('\n');
 };
 
-function ChplDownloadListings({ listings: initialListings = [], toggled = [] }) {
+// One shared default, so a caller that leaves out `listings` doesn't trigger the
+// effect below on every render
+const noListings = [];
+
+function ChplDownloadListings({ listings: initialListings = noListings, toggled = [] }) {
   const { analytics } = useAnalyticsContext();
   const { hti5ErdIsOn } = useContext(FlagContext);
   const { hasAnyRole } = useContext(UserContext);
