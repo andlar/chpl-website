@@ -15,7 +15,9 @@ module.exports = (env) => {
     resolve: {
       modules: ['src/app', 'node_modules'],
     },
-    cache: false,
+    // The dev server keeps webpack's memory cache, so a rebuild only recompiles what changed;
+    // builds for deployment stay uncached
+    cache: env.server ? { type: 'memory' } : false,
     entry: {
       app: path.resolve(__dirname, './src/app/index.js'),
     },
@@ -156,18 +158,35 @@ module.exports = (env) => {
     config.devtool = 'inline-source-map';
   }
   if (env.server) {
+    // webpack-dev-server 5 prints nothing when a rebuild starts, only the summary when it ends,
+    // so log one line as soon as a change is picked up
+    config.plugins.push({
+      apply: (compiler) => {
+        const logger = compiler.getInfrastructureLogger('chpl-dev-server');
+        compiler.hooks.watchRun.tap('ChplRebuildLogger', (watching) => {
+          if (!watching.modifiedFiles) { return; } // the first build has its own output
+          // modifiedFiles can also hold folders; list up to 3 files
+          const changed = [...watching.modifiedFiles]
+            .filter((file) => path.extname(file))
+            .map((file) => path.relative(__dirname, file));
+          const more = changed.length > 3 ? ` and ${changed.length - 3} more` : '';
+          logger.info(changed.length ? `Compiling (changed: ${changed.slice(0, 3).join(', ')}${more})...` : 'Compiling...');
+        });
+      },
+    });
     config.devServer = {
-      clientLogLevel: 'silent',
-      disableHostCheck: true,
+      allowedHosts: 'all',
+      client: {
+        logging: 'none',
+      },
       liveReload: true,
       port: 3000,
-      proxy: {
-        '/rest': {
-          target: env.useDev ? 'https://chpl-dev.healthit.gov/rest' : 'http://localhost:8181/chpl-service',
-          changeOrigin: env.useDev,
-          pathRewrite: { '^/rest': '' },
-        },
-      },
+      proxy: [{
+        context: ['/rest'],
+        target: env.useDev ? 'https://chpl-dev.healthit.gov/rest' : 'http://localhost:8181/chpl-service',
+        changeOrigin: !!env.useDev,
+        pathRewrite: { '^/rest': '' },
+      }],
     };
   }
   return config;

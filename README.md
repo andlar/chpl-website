@@ -43,7 +43,7 @@ yarn install
 
 Usable on `yarn build` and `yarn start`, these parameters control configuration of some properties
 
-* `--env.NODE_ENV=production` or `--env.NODE_ENV=development` to indicate whether to build for development or production environments. Defaults to `development` if not provided
+* `--env NODE_ENV=production` or `--env NODE_ENV=development` to indicate whether to build for development or production environments. Defaults to `development` if not provided
 
 #### Linting
 

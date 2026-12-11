@@ -5,10 +5,10 @@
   "repository": "chpladmin/chpl-website",
   "scripts": {
     "build": "webpack",
-    "start": "webpack-dev-server --env.server",
-    "start:dev": "webpack-dev-server --env.server --env.useDev",
-    "start:prod": "webpack-dev-server --env.server --env.NODE_ENV=production",
-    "start:prod:dev": "webpack-dev-server --env.server --env.useDev --env.NODE_ENV=production",
+    "start": "webpack serve --env server",
+    "start:dev": "webpack serve --env server --env useDev",
+    "start:prod": "webpack serve --env server --env NODE_ENV=production",
+    "start:prod:dev": "webpack serve --env server --env useDev --env NODE_ENV=production",
     "lint": "eslint src",
     "lint:fix": "eslint --fix",
     "test": "jest"
@@ -81,8 +81,8 @@
     "style-loader": "^0.21.0",
     "url-loader": "^1.1.2",
     "webpack": "5.94.0",
-    "webpack-cli": "^3.3.12",
-    "webpack-dev-server": "^3.11.3",
+    "webpack-cli": "^5.1.4",
+    "webpack-dev-server": "^5.2.7",
     "webpack-merge": "^4.2.2"
   },
   "resolutions": {
