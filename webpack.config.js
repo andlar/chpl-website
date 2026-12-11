@@ -151,7 +151,7 @@ module.exports = (env) => {
         },
       },
     };
-    config.output = { clean: true };
+    config.output = { ...config.output, clean: true };
   }
   if (env.NODE_ENV === 'development') {
     config.devtool = 'inline-source-map';
@@ -162,10 +162,10 @@ module.exports = (env) => {
     config.plugins.push({
       apply: (compiler) => {
         const logger = compiler.getInfrastructureLogger('chpl-dev-server');
-        compiler.hooks.watchRun.tap('ChplRebuildLogger', (watching) => {
-          if (!watching.modifiedFiles) { return; } // the first build has its own output
+        compiler.hooks.watchRun.tap('ChplRebuildLogger', (watchCompiler) => {
+          if (!watchCompiler.modifiedFiles) { return; } // the first build has its own output
           // modifiedFiles can also hold folders; list up to 3 files
-          const changed = [...watching.modifiedFiles]
+          const changed = [...watchCompiler.modifiedFiles]
             .filter((file) => path.extname(file))
             .map((file) => path.relative(__dirname, file));
           const more = changed.length > 3 ? ` and ${changed.length - 3} more` : '';
@@ -173,11 +173,16 @@ module.exports = (env) => {
         });
       },
     });
+    // Version 5 listens on every interface and turns on hot module replacement and the
+    // error overlay by default; keep version 3's behaviour on all three
     config.devServer = {
       allowedHosts: 'all',
       client: {
         logging: 'none',
+        overlay: false,
       },
+      host: 'localhost',
+      hot: false,
       liveReload: true,
       port: 3000,
       proxy: [{
