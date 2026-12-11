@@ -86,7 +86,7 @@
     "webpack-merge": "^4.2.2"
   },
   "resolutions": {
-    "node-gyp": "^12.4.0"
+    "node-gyp": "^13.2.0"
   },
   "engines": {
     "node": ">=0.10.0"
