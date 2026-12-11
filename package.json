@@ -60,7 +60,6 @@
     "babel-eslint": "^8.2.6",
     "babel-jest": "^30.5.2",
     "babel-loader": "^8.3.0",
-    "clean-webpack-plugin": "^0.1.19",
     "css-loader": "^0.28.11",
     "eslint": "7.32.0",
     "eslint-config-airbnb": "18.2.1",
@@ -82,8 +81,7 @@
     "url-loader": "^1.1.2",
     "webpack": "5.94.0",
     "webpack-cli": "^5.1.4",
-    "webpack-dev-server": "^5.2.7",
-    "webpack-merge": "^4.2.2"
+    "webpack-dev-server": "^5.2.7"
   },
   "resolutions": {
     "node-gyp": "^13.2.0"

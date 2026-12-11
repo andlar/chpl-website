@@ -1,7 +1,6 @@
 const webpack = require('webpack');
 const path = require('path');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
-const CleanWebpackPlugin = require('clean-webpack-plugin');
 
 module.exports = (env) => {
   if (!env) {
@@ -152,7 +151,7 @@ module.exports = (env) => {
         },
       },
     };
-    config.plugins.push(new CleanWebpackPlugin(['dist']));
+    config.output = { clean: true };
   }
   if (env.NODE_ENV === 'development') {
     config.devtool = 'inline-source-map';

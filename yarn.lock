@@ -7168,7 +7168,6 @@ __metadata:
     babel-eslint: "npm:^8.2.6"
     babel-jest: "npm:^30.5.2"
     babel-loader: "npm:^8.3.0"
-    clean-webpack-plugin: "npm:^0.1.19"
     css-loader: "npm:^0.28.11"
     cytoscape: "npm:^3.24.0"
     eslint: "npm:7.32.0"
@@ -7208,7 +7207,6 @@ __metadata:
     webpack: "npm:5.94.0"
     webpack-cli: "npm:^5.1.4"
     webpack-dev-server: "npm:^5.2.7"
-    webpack-merge: "npm:^4.2.2"
     yup: "npm:^0.32.11"
     zxcvbn: "npm:^4.4.2"
   languageName: unknown
@@ -7285,15 +7283,6 @@ __metadata:
   dependencies:
     source-map: "npm:~0.6.0"
   checksum: 10/2db1ae37b384c8ff0a06a12bfa80f56cc02b4abcaaf340db98c0ae88a61dd67c856653fd8135ace6eb0ec13aeab3089c425d2e4238d2a2ad6b6917e6ccc74729
-  languageName: node
-  linkType: hard
-
-"clean-webpack-plugin@npm:^0.1.19":
-  version: 0.1.19
-  resolution: "clean-webpack-plugin@npm:0.1.19"
-  dependencies:
-    rimraf: "npm:^2.6.1"
-  checksum: 10/66797c7bc40760efca6315e27243a2da3794763b70d5f579591840f044dcddc9806a7fb93e90829cbc35701a6fb83a34b450b7b1281901e792b460a52ebc9ca1
   languageName: node
   linkType: hard
 
@@ -12125,7 +12114,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"lodash@npm:^4.15.0, lodash@npm:^4.17.15, lodash@npm:^4.17.20, lodash@npm:^4.17.21, lodash@npm:^4.18.1, lodash@npm:^4.2.0":
+"lodash@npm:^4.15.0, lodash@npm:^4.17.20, lodash@npm:^4.17.21, lodash@npm:^4.18.1, lodash@npm:^4.2.0":
   version: 4.18.1
   resolution: "lodash@npm:4.18.1"
   checksum: 10/306fea53dfd39dad1f03d45ba654a2405aebd35797b673077f401edb7df2543623dc44b9effbb98f69b32152295fff725a4cec99c684098947430600c6af0c3f
@@ -16961,15 +16950,6 @@ __metadata:
   bin:
     webpack-dev-server: bin/webpack-dev-server.js
   checksum: 10/9e36be7736e45d13a9a9750f0960bdbe06d7c28f0a608a2033917fc72d2ebd44ec1fc370a51806e647a22140dd7602b61a604faaf9e5adf7c6021494fc9a49ae
-  languageName: node
-  linkType: hard
-
-"webpack-merge@npm:^4.2.2":
-  version: 4.2.2
-  resolution: "webpack-merge@npm:4.2.2"
-  dependencies:
-    lodash: "npm:^4.17.15"
-  checksum: 10/93b59d623f7badca46af265162495278ef79c254f8b31bfcc740f25dda11712383f59b2d25c9c309bbe4ad7688e6871c80e6b2ed9035f0fc8d5a1c150f667b03
   languageName: node
   linkType: hard
 
