@@ -15,6 +15,7 @@ import {
   bool,
   number,
   object,
+  oneOf,
   oneOfType,
   string,
 } from 'prop-types';
@@ -51,6 +52,7 @@ const styles = {
 };
 
 function ChplLoadingTable({
+  cellVariants = [],
   className,
   columns: columnCount,
   framed = true,
@@ -104,7 +106,9 @@ function ChplLoadingTable({
   const renderGenericRow = (rowIdx) => [...Array(columns)].map((_col, colIdx) => (
     // eslint-disable-next-line react/no-array-index-key
     <TableCell key={colIdx}>
-      <Skeleton variant="text" width={cellWidths[(rowIdx + colIdx) % cellWidths.length]} height="24px" />
+      { cellVariants[colIdx] === 'icon'
+        ? <Skeleton variant="circular" width="35px" height="35px" />
+        : <Skeleton variant="text" width={cellWidths[(rowIdx + colIdx) % cellWidths.length]} height="24px" />}
     </TableCell>
   ));
 
@@ -152,6 +156,7 @@ function ChplLoadingTable({
 export default ChplLoadingTable;
 
 ChplLoadingTable.propTypes = {
+  cellVariants: arrayOf(oneOf(['icon', 'text'])),
   className: string,
   columns: number,
   framed: bool,

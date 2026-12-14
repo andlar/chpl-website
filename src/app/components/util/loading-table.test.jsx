@@ -42,6 +42,16 @@ describe('ChplLoadingTable', () => {
       expect(container.querySelector('.MuiTableContainer-root.MuiPaper-root')).not.toBeNull();
     });
 
+    it('draws icon columns as circles and the rest as text', () => {
+      const { container } = render(<ChplLoadingTable headers={headers} cellVariants={['text', 'icon']} rows={2} showControls={false} />);
+      bodyRows(container).forEach((row) => {
+        const cells = row.querySelectorAll('td');
+        expect(cells[0].querySelector('.MuiSkeleton-text')).not.toBeNull();
+        expect(cells[1].querySelector('.MuiSkeleton-circular')).not.toBeNull();
+        expect(cells[2].querySelector('.MuiSkeleton-text')).not.toBeNull();
+      });
+    });
+
     it('has no frame when it sits inside another card', () => {
       const { container } = render(<ChplLoadingTable headers={headers} framed={false} showControls={false} />);
       expect(container.querySelector('.MuiPaper-root')).toBeNull();
