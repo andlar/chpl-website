@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   Box,
+  Paper,
   Table,
   TableBody,
   TableCell,
@@ -9,7 +10,12 @@ import {
   TableRow,
 } from '@mui/material';
 import Skeleton from '@mui/material/Skeleton';
-import { bool, number, string } from 'prop-types';
+import {
+  arrayOf,
+  bool,
+  number,
+  string,
+} from 'prop-types';
 
 import ChplSkeletonCard from './chpl-skeleton-card';
 
@@ -26,10 +32,17 @@ const listingColumnWidths = [
 
 const cellWidths = ['80%', '60%', '70%', '50%'];
 
-// The rows are only shapes, without cell borders; the table's Paper becomes a ChplSkeletonCard
+// The rows are only shapes, without cell borders. With real column headers the
+// table keeps its real Paper and header row; without them the Paper becomes a
+// ChplSkeletonCard and the header row is shapes too
 const styles = {
   table: {
     '& .MuiTableCell-root': {
+      borderBottom: 'none',
+    },
+  },
+  tableWithHeaders: {
+    '& .MuiTableBody-root .MuiTableCell-root': {
       borderBottom: 'none',
     },
   },
@@ -37,11 +50,18 @@ const styles = {
 
 function ChplLoadingTable({
   className,
-  columns,
+  columns: columnCount,
   framed = true,
+  headers = undefined,
   rows = 10,
   showControls = true,
 }) {
+  const columns = columnCount ?? headers?.length;
+  const getContainer = () => {
+    if (!framed) { return undefined; }
+    return headers ? Paper : ChplSkeletonCard;
+  };
+
   const renderListingRow = () => (
     <>
       {/* CHPL ID */}
@@ -96,14 +116,20 @@ function ChplLoadingTable({
             <Skeleton variant="text" width="20%" height="24px" />
           </Box>
         )}
-      <TableContainer className={className} component={framed ? ChplSkeletonCard : undefined}>
-        <Table sx={styles.table}>
+      <TableContainer className={className} component={getContainer()}>
+        <Table sx={headers ? styles.tableWithHeaders : styles.table}>
           <TableHead>
             <TableRow>
-              { headerWidths.map((width, idx) => (
-                // eslint-disable-next-line react/no-array-index-key
-                <TableCell key={idx} style={{ width }}><Skeleton /></TableCell>
-              ))}
+              { headers
+                ? headers.map((header, idx) => (
+                  // Column headers can repeat or be blank, such as an actions column
+                  // eslint-disable-next-line react/no-array-index-key
+                  <TableCell key={idx}>{ header }</TableCell>
+                ))
+                : headerWidths.map((width, idx) => (
+                  // eslint-disable-next-line react/no-array-index-key
+                  <TableCell key={idx} style={{ width }}><Skeleton /></TableCell>
+                ))}
             </TableRow>
           </TableHead>
           <TableBody>
@@ -126,6 +152,7 @@ ChplLoadingTable.propTypes = {
   className: string,
   columns: number,
   framed: bool,
+  headers: arrayOf(string),
   rows: number,
   showControls: bool,
 };

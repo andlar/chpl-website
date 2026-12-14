@@ -19,9 +19,9 @@ All of these are exported from `components/util`.
 |---|---|
 | `ChplSkeletonCard` | The container for a card's skeleton: the card's shape, filled like a standard `Skeleton`. Wraps any shapes and takes `sx` for the real card's width or margins. For borders and dividers inside a skeleton, use `palette.skeletonBorder`; `palette.skeleton` is the theme's Skeleton fill. |
 | `ChplLoadingPage` | A whole page: a `ChplPageHeader`-shaped title over a `ChplPageBody`. Pass `children` for the page's own layout. `favorite` and `actions` add the header's star and buttons, and `subtitle` the lines of its description. |
-| `ChplLoadingSection` | One card of text, a form or a table, framed by a `ChplSkeletonCard`. Set `title={false}` when it fills an area that's already open, such as a dialog. |
+| `ChplLoadingSection` | One card of text, a form or a table. Pass the card's fixed title as `title="…"`, and it renders the real card and header with shapes inside. `title` (true) draws the whole card as a `ChplSkeletonCard`, for a title that's data, and `title={false}` fills an area that's already open, such as a dialog. Pass `fields` (the form's labels) or `headers` (the table's column names) to show them as real text. |
 | `ChplLoadingCards` | Results pages built from `ChplSearchResultCard`. Describe the page's own card with `title`, `fieldGroups`, `actions` and `controls` (see below). |
-| `ChplLoadingTable` | A table of shapes. It's framed by default; set `framed={false}` when it's inside another skeleton card. |
+| `ChplLoadingTable` | A table of shapes. Pass `headers` (the column names) to show the real header row, framed in the real table's `Paper`. Without them the header row is shapes too, framed in a `ChplSkeletonCard`. Set `framed={false}` when it's inside another card. |
 | `ChplPowerBiReport` | A PowerBI report's iframe, held behind a skeleton card until it loads. Set `announce={false}` when the page has one status for several reports. |
 | `ChplSkeletonGate` | Shows a skeleton while `isLoading` is true, then the content. Pass the content as a function when it reads data that doesn't exist until loading finishes. |
 | `ChplResultsUpdating` | Not a skeleton: results already on screen while a new sort, page or filter loads (rule 5). |

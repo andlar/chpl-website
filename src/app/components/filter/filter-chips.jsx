@@ -14,7 +14,6 @@ import { bool } from 'prop-types';
 
 import { useFilterContext } from './filter-context';
 
-import { ChplSkeletonCard } from 'components/util';
 import { eventTrack } from 'services/analytics.service';
 import { getStatusIcon } from 'services/listing.service';
 import { compareStrings } from 'services/sort.service';
@@ -77,10 +76,6 @@ const styles = {
     width: '100%',
     maxHeight: '50vh',
     overflowY: 'auto',
-  },
-  // Same padding as the CardContent of the filter card
-  loadingContent: {
-    padding: '16px',
   },
 };
 
@@ -146,14 +141,16 @@ function ChplFilterChips({ horizontal = false }) {
     filterContext.dispatch('toggleShowAll', f);
   };
 
+  // "Filters Applied:" is fixed text, so the card renders real with shapes for
+  // the filters inside it, and the status holds only the label
   if (filterContext.isLoading) {
     return (
-      <Box component="span" sx={styles.filterContainer} role="status" aria-live="polite">
-        <Box component="span" sx={utilStyles.visuallyHidden}>Loading filters</Box>
-        <ChplSkeletonCard sx={[styles.card, styles.loadingContent]}>
-          <Box aria-hidden="true">
-            <Skeleton variant="text" width="50%" height="22px" />
-            <Box sx={styles.filterChipsContainer}>
+      <Box component="span" sx={styles.filterContainer}>
+        <Box component="span" sx={utilStyles.visuallyHidden} role="status" aria-live="polite">Loading filters</Box>
+        <Card sx={styles.card}>
+          <CardContent>
+            <Typography variant="subtitle2">Filters Applied:</Typography>
+            <Box sx={styles.filterChipsContainer} aria-hidden="true">
               { [3, 2].map((chips, groupIdx) => (
                 // eslint-disable-next-line react/no-array-index-key
                 <Box key={groupIdx} sx={[styles.filterSelectedContainer, horizontal && styles.filterSelectedContainerHorizontal]}>
@@ -165,8 +162,8 @@ function ChplFilterChips({ horizontal = false }) {
                 </Box>
               ))}
             </Box>
-          </Box>
-        </ChplSkeletonCard>
+          </CardContent>
+        </Card>
       </Box>
     );
   }
