@@ -33,7 +33,8 @@ const styles = {
     position: 'fixed',
     right: '16px',
     bottom: '16px',
-    zIndex: 1250,
+    // Above the action bar's messages drawer (1298), below MUI dialogs (1300)
+    zIndex: 1299,
     textTransform: 'none',
   },
   // Clears the action bar and the error and warning toggles that sit above it
