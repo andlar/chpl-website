@@ -29,6 +29,7 @@ import { certificationCriteriaIds } from 'components/filter/filters';
 import { getRadioValueEntry } from 'components/filter/filters/value-entries';
 import ChplSystemMaintenanceLoading from 'components/system-maintenance/system-maintenance-loading';
 import { ChplSkeletonGate } from 'components/util';
+import { cardSx } from 'components/util/results-styles';
 
 const staticFilters = [{
   ...defaultFilter,
@@ -224,7 +225,7 @@ function ChplFunctionalitiesTested() {
 
   if (activeFunctionalityTested) {
     return (
-      <Card>
+      <Card sx={cardSx}>
         <CardHeader title={(
           <>
             <BeenhereOutlinedIcon style={{ verticalAlign: 'middle', marginRight: '8px' }} />
@@ -232,7 +233,7 @@ function ChplFunctionalitiesTested() {
           </>
 )}
         />
-        <CardContent>
+        <CardContent sx={cardSx}>
           <ChplFunctionalityTestedEdit
             functionalityTested={activeFunctionalityTested}
             dispatch={handleDispatch}
@@ -269,7 +270,7 @@ function ChplFunctionalitiesTested() {
           isLoading={filtersLoading}
           storageKey="storageKey-functionalitiesTestedManagement"
         >
-          <Card style={{ overflow: 'visible' }}>
+          <Card sx={cardSx}>
             <CardHeader
               style={{ paddingLeft: '16px' }}
               title={(
@@ -279,7 +280,7 @@ function ChplFunctionalitiesTested() {
                 </>
     )}
             />
-            <CardContent style={{ overflow: 'visible' }}>
+            <CardContent sx={cardSx}>
               { (deleteFunctionalityTested.isLoading || postFunctionalityTested.isLoading || putFunctionalityTested.isLoading)
                 && (
                   <CircularProgress />

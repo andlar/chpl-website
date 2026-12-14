@@ -14,6 +14,7 @@ import {
 import { getRadioValueEntry } from 'components/filter/filters/value-entries';
 import ChplSystemMaintenanceLoading from 'components/system-maintenance/system-maintenance-loading';
 import { ChplSkeletonGate } from 'components/util';
+import { cardSx } from 'components/util/results-styles';
 
 // Searched on the server, so each filter only has to build its query parameters
 const filters = [{
@@ -69,7 +70,7 @@ function ChplTargetedUsers() {
           isLoading={isLoading}
           storageKey="storageKey-targetedUsers"
         >
-          <Card style={{ overflow: 'visible' }}>
+          <Card sx={cardSx}>
             <CardHeader
               style={{ paddingLeft: '16px' }}
               title={(
@@ -79,7 +80,7 @@ function ChplTargetedUsers() {
                 </>
               )}
             />
-            <CardContent style={{ overflow: 'visible' }}>
+            <CardContent sx={cardSx}>
               <ChplTargetedUsersView
                 certificationStatuses={certificationStatuses}
               />

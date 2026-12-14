@@ -7,6 +7,7 @@ import ChplTestDataView from './test-data-view';
 import { useFetchTestData } from 'api/standards';
 import ChplSystemMaintenanceLoading from 'components/system-maintenance/system-maintenance-loading';
 import { ChplSkeletonGate } from 'components/util';
+import { cardSx } from 'components/util/results-styles';
 
 function ChplTestData() {
   const { data, isLoading, isSuccess } = useFetchTestData();
@@ -29,7 +30,7 @@ function ChplTestData() {
       )}
     >
       { () => (
-        <Card>
+        <Card sx={cardSx}>
           <CardHeader
             style={{ paddingLeft: '16px' }}
             title={(
@@ -39,7 +40,7 @@ function ChplTestData() {
               </>
     )}
           />
-          <CardContent>
+          <CardContent sx={cardSx}>
             <ChplTestDataView
               testData={testData}
             />

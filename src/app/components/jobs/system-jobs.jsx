@@ -24,6 +24,7 @@ import {
 } from 'api/jobs';
 import ChplSystemMaintenanceLoading, { ChplSystemMaintenanceResults } from 'components/system-maintenance/system-maintenance-loading';
 import { ChplSkeletonGate } from 'components/util';
+import { cardSx } from 'components/util/results-styles';
 import { UserContext } from 'shared/contexts';
 import { palette } from 'themes';
 
@@ -158,9 +159,9 @@ function ChplJobs() {
 
   if (job) {
     return (
-      <Card>
+      <Card sx={cardSx}>
         <CardHeader title="Schedule System Job" />
-        <CardContent>
+        <CardContent sx={cardSx}>
           <ChplJobEdit
             job={job}
             dispatch={handleDispatch}
@@ -177,7 +178,7 @@ function ChplJobs() {
       skeleton={<ChplSystemJobsLoading showTriggers={hasAnyRole(['chpl-admin'])} />}
     >
       { () => (
-        <Card>
+        <Card sx={cardSx}>
           <CardHeader
             style={{ paddingLeft: '16px' }}
             title={(
@@ -187,7 +188,7 @@ function ChplJobs() {
               </>
             )}
           />
-          <CardContent>
+          <CardContent sx={cardSx}>
             <Box sx={styles.container}>
               { systemQuery.isSuccess
                 && (

@@ -15,6 +15,7 @@ import { certificationCriteriaIds } from 'components/filter/filters';
 import { getRadioValueEntry } from 'components/filter/filters/value-entries';
 import ChplSystemMaintenanceLoading from 'components/system-maintenance/system-maintenance-loading';
 import { ChplSkeletonGate } from 'components/util';
+import { cardSx } from 'components/util/results-styles';
 
 const staticFilters = [{
   ...defaultFilter,
@@ -108,7 +109,7 @@ function ChplCertificationCriteria() {
           isLoading={isLoading}
           storageKey="storageKey-certificationCriteriaManagement"
         >
-          <Card style={{ overflow: 'visible' }}>
+          <Card sx={cardSx}>
             <CardHeader
               style={{ paddingLeft: '16px' }}
               title={(
@@ -118,7 +119,7 @@ function ChplCertificationCriteria() {
                 </>
     )}
             />
-            <CardContent style={{ overflow: 'visible' }}>
+            <CardContent sx={cardSx}>
               <ChplCertificationCriteriaView
                 certificationCriteria={certificationCriteria}
               />

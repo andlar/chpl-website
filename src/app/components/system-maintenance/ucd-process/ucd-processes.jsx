@@ -19,6 +19,7 @@ import {
 } from 'api/standards';
 import ChplSystemMaintenanceLoading from 'components/system-maintenance/system-maintenance-loading';
 import { ChplSkeletonGate } from 'components/util';
+import { cardSx } from 'components/util/results-styles';
 
 function ChplUcdProcesses() {
   const { data, isLoading, isSuccess } = useFetchUcdProcesses();
@@ -102,7 +103,7 @@ function ChplUcdProcesses() {
 
   if (activeUcdProcess) {
     return (
-      <Card>
+      <Card sx={cardSx}>
         <CardHeader title={(
           <>
             <TouchAppOutlinedIcon style={{ verticalAlign: 'middle', marginRight: '8px' }} />
@@ -110,7 +111,7 @@ function ChplUcdProcesses() {
           </>
 )}
         />
-        <CardContent>
+        <CardContent sx={cardSx}>
           <ChplUcdProcessEdit
             ucdProcess={activeUcdProcess}
             dispatch={handleDispatch}
@@ -133,7 +134,7 @@ function ChplUcdProcesses() {
       )}
     >
       { () => (
-        <Card>
+        <Card sx={cardSx}>
           <CardHeader
             style={{ paddingLeft: '16px' }}
             title={(
@@ -143,7 +144,7 @@ function ChplUcdProcesses() {
               </>
     )}
           />
-          <CardContent>
+          <CardContent sx={cardSx}>
             { (deleteUcdProcess.isLoading || postUcdProcess.isLoading || putUcdProcess.isLoading)
               && (
                 <CircularProgress />

@@ -19,6 +19,7 @@ import {
 } from 'api/standards';
 import ChplSystemMaintenanceLoading from 'components/system-maintenance/system-maintenance-loading';
 import { ChplSkeletonGate } from 'components/util';
+import { cardSx } from 'components/util/results-styles';
 
 function ChplQmsStandards() {
   const { data, isLoading, isSuccess } = useFetchQmsStandards();
@@ -102,7 +103,7 @@ function ChplQmsStandards() {
 
   if (activeQmsStandard) {
     return (
-      <Card>
+      <Card sx={cardSx}>
         <CardHeader title={(
           <>
             <AssignmentTurnedInOutlinedIcon style={{ verticalAlign: 'middle', marginRight: '8px' }} />
@@ -110,7 +111,7 @@ function ChplQmsStandards() {
           </>
 )}
         />
-        <CardContent>
+        <CardContent sx={cardSx}>
           <ChplQmsStandardEdit
             qmsStandard={activeQmsStandard}
             dispatch={handleDispatch}
@@ -133,7 +134,7 @@ function ChplQmsStandards() {
       )}
     >
       { () => (
-        <Card>
+        <Card sx={cardSx}>
           <CardHeader
             style={{ paddingLeft: '16px' }}
             title={(
@@ -143,7 +144,7 @@ function ChplQmsStandards() {
               </>
     )}
           />
-          <CardContent>
+          <CardContent sx={cardSx}>
             { (deleteQmsStandard.isLoading || postQmsStandard.isLoading || putQmsStandard.isLoading)
               && (
                 <CircularProgress />

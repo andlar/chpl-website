@@ -8,6 +8,7 @@ import ChplApiKeysView from './api-keys-view';
 import { useDeleteKey, useFetchApiKeys } from 'api/api-keys';
 import ChplSystemMaintenanceLoading from 'components/system-maintenance/system-maintenance-loading';
 import { ChplSkeletonGate } from 'components/util';
+import { cardSx } from 'components/util/results-styles';
 import { eventTrack } from 'services/analytics.service';
 import { useAnalyticsContext } from 'shared/contexts';
 
@@ -57,7 +58,7 @@ function ChplApiKeys() {
       )}
     >
       { () => (
-        <Card>
+        <Card sx={cardSx}>
           <CardHeader
             style={{ paddingLeft: '16px' }}
             title={(
@@ -67,7 +68,7 @@ function ChplApiKeys() {
               </>
     )}
           />
-          <CardContent>
+          <CardContent sx={cardSx}>
             <ChplApiKeysView
               apiKeys={apiKeys}
               dispatch={handleDispatch}
