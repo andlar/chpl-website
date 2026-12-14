@@ -129,7 +129,9 @@ function ChplQmsStandards() {
       skeleton={(
         <ChplSystemMaintenanceLoading
           editable
+          icon={AssignmentTurnedInOutlinedIcon}
           label="Loading QMS standards"
+          title="QMS Standards"
         />
       )}
     >

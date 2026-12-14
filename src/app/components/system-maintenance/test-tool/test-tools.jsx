@@ -210,7 +210,9 @@ function ChplTestTools() {
           editable
           fieldGroups={[3]}
           filter
+          icon={BuildOutlinedIcon}
           label="Loading test tools"
+          title="Test Tools"
         />
       )}
     >

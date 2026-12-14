@@ -1,5 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { useSnackbar } from 'notistack';
+import AnnouncementOutlinedIcon from '@mui/icons-material/AnnouncementOutlined';
 
 import ChplAnnouncementsView from './announcements-view';
 
@@ -75,7 +76,9 @@ function ChplAnnouncements() {
         <ChplSystemMaintenanceLoading
           editable
           fieldGroups={[[{ flex: '1 1 100%', lines: 2 }], 3]}
+          icon={AnnouncementOutlinedIcon}
           label="Loading announcements"
+          title="Announcements"
         />
       )}
     >

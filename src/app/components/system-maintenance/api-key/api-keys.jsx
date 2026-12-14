@@ -53,7 +53,9 @@ function ChplApiKeys() {
           actions={1}
           controls={2}
           fieldGroups={[4]}
+          icon={CodeOutlinedIcon}
           label="Loading API keys"
+          title="API Keys"
         />
       )}
     >

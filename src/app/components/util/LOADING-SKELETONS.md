@@ -50,7 +50,7 @@ If the shape depends on a flag or a role, work it out on the page and pass the r
 
 ### Filters
 
-`ChplFilterSearchBar` and `ChplFilterChips` show their own skeletons while the `FilterProvider`'s `isLoading` is true, so a search page only needs `ChplLoadingCards` for its results. They can only do that if the page tells them: **every `FilterProvider` whose filter options come from a query passes `isLoading`**, from those queries' first load (`isInitialLoading` if one can be disabled). Without it, the search bar and chips render real and empty, then fill in late.
+`ChplFilterSearchBar`, `ChplFilterChips` and the `ChplFilterLayout` sidebar show their own skeletons while the `FilterProvider`'s `isLoading` is true, so a search page only needs `ChplLoadingCards` for its results. The chips keep their real "Filters Applied:" card, and on mobile the sidebar keeps its real "Filters Applied" toggle, with a shape for its count. A skeleton drawn before the `FilterProvider` mounts can use the same sidebar through `ChplFilterSidebarLoading` in `filter-layout.jsx`, as the System Maintenance skeleton does. They can only do that if the page tells them: **every `FilterProvider` whose filter options come from a query passes `isLoading`**, from those queries' first load (`isInitialLoading` if one can be disabled). Without it, the search bar and chips render real and empty, then fill in late.
 
 ## Inline loaders stay as they are
 
@@ -133,7 +133,7 @@ A page appears in the preview when one of its skeletons calls `useSkeletonPrevie
 
 | Page | Skeleton |
 |---|---|
-| System Maintenance sub-pages | `ChplSystemMaintenanceLoading` in `components/system-maintenance/system-maintenance-loading.jsx`, shared by every sub-page and sized to its cards. System jobs have `ChplSystemJobsLoading` in `system-jobs.jsx` |
+| System Maintenance sub-pages | `ChplSystemMaintenanceLoading` in `components/system-maintenance/system-maintenance-loading.jsx`, shared by every sub-page and sized to its cards. Each page passes its card's real `title` and `icon`. The results have the bordered header and cards with their buttons below the details, like the loaded page's `resultsHeaderSx`, `resultCardSx` and `actionsBelow`. System jobs have `ChplSystemJobsLoading` in `system-jobs.jsx`, with a real card for each of its lists (`ChplSystemMaintenanceCardLoading`). The subscriptions list draws its results with `ChplSystemMaintenanceResults` |
 | Change requests | `ChplLoadingCards` shaped by role in `change-requests-view.jsx`; one request has `ChplChangeRequestLoading` in `change-request.jsx` |
 | Activity and Questionable Activity | `ChplLoadingCards` shaped to their cards |
 | Complaints | `ChplLoadingCards` shaped by role; the edit form has `ChplComplaintEditLoading` |

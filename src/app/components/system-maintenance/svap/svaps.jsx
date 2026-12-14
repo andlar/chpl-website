@@ -175,7 +175,9 @@ function ChplSvaps() {
           editable
           fieldGroups={[3]}
           filter
+          icon={TrendingUpOutlinedIcon}
           label="Loading SVAPs"
+          title="SVAPs"
         />
       )}
     >

@@ -24,7 +24,9 @@ function ChplCqms() {
       skeleton={(
         <ChplSystemMaintenanceLoading
           fieldGroups={[2, [{ flex: '1 1 100%', lines: 2 }]]}
+          icon={SpeedOutlinedIcon}
           label="Loading CQMs"
+          title="CQMs"
         />
       )}
     >

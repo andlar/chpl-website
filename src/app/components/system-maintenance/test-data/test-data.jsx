@@ -25,7 +25,9 @@ function ChplTestData() {
         <ChplSystemMaintenanceLoading
           controls={0}
           fieldGroups={[1]}
+          icon={DataUsageOutlinedIcon}
           label="Loading test data"
+          title="Test Data"
         />
       )}
     >

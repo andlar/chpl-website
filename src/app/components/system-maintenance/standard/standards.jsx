@@ -260,7 +260,9 @@ function ChplStandards() {
           editable
           fieldGroups={[4, 4]}
           filter
+          icon={PlaylistAddCheckOutlinedIcon}
           label="Loading standards"
+          title="Standards"
         />
       )}
     >

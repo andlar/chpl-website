@@ -79,6 +79,40 @@ const styles = {
   },
 };
 
+// "Filters Applied:" is fixed text, so the card renders real with shapes for
+// the filters inside it, and the status holds only the label. Set `announce`
+// false when an enclosing skeleton already reports the loading status.
+function ChplFilterChipsLoading({ announce = true, horizontal = false }) {
+  return (
+    <Box component="span" sx={styles.filterContainer}>
+      { announce
+        && <Box component="span" sx={utilStyles.visuallyHidden} role="status" aria-live="polite">Loading filters</Box>}
+      <Card sx={styles.card}>
+        <CardContent>
+          <Typography variant="subtitle2">Filters Applied:</Typography>
+          <Box sx={styles.filterChipsContainer} aria-hidden="true">
+            { [3, 2].map((chips, groupIdx) => (
+              // eslint-disable-next-line react/no-array-index-key
+              <Box key={groupIdx} sx={[styles.filterSelectedContainer, horizontal && styles.filterSelectedContainerHorizontal]}>
+                <Skeleton variant="text" width="65%" height="24px" sx={horizontal ? styles.filterGroupTitleHorizontal : undefined} />
+                { [...Array(chips)].map((_chip, chipIdx) => (
+                  // eslint-disable-next-line react/no-array-index-key
+                  <Skeleton key={chipIdx} variant="rounded" width={`${80 - (chipIdx * 15)}%`} height="24px" sx={{ borderRadius: '16px', maxWidth: horizontal ? '160px' : undefined }} />
+                ))}
+              </Box>
+            ))}
+          </Box>
+        </CardContent>
+      </Card>
+    </Box>
+  );
+}
+
+ChplFilterChipsLoading.propTypes = {
+  announce: bool,
+  horizontal: bool,
+};
+
 function ChplFilterChips({ horizontal = false }) {
   const [filters, setFilters] = useState([]);
   const filterContext = useFilterContext();
@@ -141,31 +175,8 @@ function ChplFilterChips({ horizontal = false }) {
     filterContext.dispatch('toggleShowAll', f);
   };
 
-  // "Filters Applied:" is fixed text, so the card renders real with shapes for
-  // the filters inside it, and the status holds only the label
   if (filterContext.isLoading) {
-    return (
-      <Box component="span" sx={styles.filterContainer}>
-        <Box component="span" sx={utilStyles.visuallyHidden} role="status" aria-live="polite">Loading filters</Box>
-        <Card sx={styles.card}>
-          <CardContent>
-            <Typography variant="subtitle2">Filters Applied:</Typography>
-            <Box sx={styles.filterChipsContainer} aria-hidden="true">
-              { [3, 2].map((chips, groupIdx) => (
-                // eslint-disable-next-line react/no-array-index-key
-                <Box key={groupIdx} sx={[styles.filterSelectedContainer, horizontal && styles.filterSelectedContainerHorizontal]}>
-                  <Skeleton variant="text" width="65%" height="24px" sx={horizontal ? styles.filterGroupTitleHorizontal : undefined} />
-                  { [...Array(chips)].map((_chip, chipIdx) => (
-                    // eslint-disable-next-line react/no-array-index-key
-                    <Skeleton key={chipIdx} variant="rounded" width={`${80 - (chipIdx * 15)}%`} height="24px" sx={{ borderRadius: '16px', maxWidth: horizontal ? '160px' : undefined }} />
-                  ))}
-                </Box>
-              ))}
-            </Box>
-          </CardContent>
-        </Card>
-      </Box>
-    );
+    return <ChplFilterChipsLoading horizontal={horizontal} />;
   }
 
   if (filters.length === 0) { return null; }
@@ -258,6 +269,7 @@ function ChplFilterChips({ horizontal = false }) {
 }
 
 export default ChplFilterChips;
+export { ChplFilterChipsLoading };
 
 ChplFilterChips.propTypes = {
   horizontal: bool,

@@ -134,7 +134,9 @@ function ChplCodeSets() {
         <ChplSystemMaintenanceLoading
           editable
           fieldGroups={[3, 1]}
+          icon={SettingsEthernetIcon}
           label="Loading code sets"
+          title="Code Sets"
         />
       )}
     >

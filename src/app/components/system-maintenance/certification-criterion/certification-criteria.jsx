@@ -99,7 +99,9 @@ function ChplCertificationCriteria() {
         <ChplSystemMaintenanceLoading
           fieldGroups={[3, 3]}
           filter
+          icon={BookOutlinedIcon}
           label="Loading certification criteria"
+          title="Certification Criteria"
         />
       )}
     >

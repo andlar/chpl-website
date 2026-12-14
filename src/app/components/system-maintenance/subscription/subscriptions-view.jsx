@@ -10,10 +10,10 @@ import { NotificationsOutlined } from '@mui/icons-material';
 
 import { useFetchAllSubscriptions, usePostGetDeliveredNotifications } from 'api/subscriptions';
 import { usePageState } from 'components/page-state';
+import { ChplSystemMaintenanceResults } from 'components/system-maintenance/system-maintenance-loading';
 import { resultCardSx, resultsHeaderSx } from 'components/util/results-styles';
 import {
   ChplLink,
-  ChplLoadingCards,
   ChplPagination,
   ChplResultsUpdating,
   ChplSearchResultCard,
@@ -26,7 +26,7 @@ import { ChplFilterLayout, ChplFilterSearchBar, useFilterContext } from 'compone
 import { eventTrack } from 'services/analytics.service';
 import { getDisplayDateFormat } from 'services/date-util';
 import { compareStrings } from 'services/sort.service';
-import { palette } from 'themes';
+import { palette, utilStyles } from 'themes';
 
 const sortOptions = [
   { property: 'subscriber_email', text: 'Email' },
@@ -129,7 +129,14 @@ function ChplSubscriptionsView({ analytics }) {
       <ChplFilterLayout>
         <ChplSkeletonGate
           isLoading={isLoading}
-          skeleton={<ChplLoadingCards title fieldGroups={[2, [{ flex: '2 1 320px' }, { lines: 3 }]]} actions={0} controls={1} />}
+          skeleton={(
+            <Box>
+              <Box component="span" sx={utilStyles.visuallyHidden} role="status" aria-live="polite">Loading subscriptions</Box>
+              <Box aria-hidden="true">
+                <ChplSystemMaintenanceResults controls={2} fieldGroups={[[{ flex: '2 1 320px' }, {}], [{ flex: '2 1 320px' }, { lines: 3 }]]} />
+              </Box>
+            </Box>
+          )}
         >
           <>
             <ChplSearchResultControls

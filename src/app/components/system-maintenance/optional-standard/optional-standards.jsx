@@ -50,7 +50,9 @@ function ChplOptionalStandards() {
         <ChplSystemMaintenanceLoading
           fieldGroups={[3]}
           filter
+          icon={MoreOutlinedIcon}
           label="Loading optional standards"
+          title="Optional Standards"
         />
       )}
     >

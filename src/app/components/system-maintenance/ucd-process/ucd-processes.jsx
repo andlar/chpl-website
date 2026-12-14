@@ -129,7 +129,9 @@ function ChplUcdProcesses() {
       skeleton={(
         <ChplSystemMaintenanceLoading
           editable
+          icon={TouchAppOutlinedIcon}
           label="Loading UCD processes"
+          title="UCD Processes"
         />
       )}
     >

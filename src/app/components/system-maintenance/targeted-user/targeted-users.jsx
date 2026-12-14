@@ -60,7 +60,9 @@ function ChplTargetedUsers() {
           controls={2}
           fieldGroups={[4]}
           filter
+          icon={PeopleOutlinedIcon}
           label="Loading targeted users"
+          title="Targeted Users"
         />
       )}
     >

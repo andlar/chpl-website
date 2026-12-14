@@ -140,7 +140,9 @@ function ChplConformanceMethods() {
           controls={2}
           editable
           fieldGroups={[2]}
+          icon={AccountBalanceOutlinedIcon}
           label="Loading conformance methods"
+          title="Conformance Methods"
         />
       )}
     >

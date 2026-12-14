@@ -129,7 +129,9 @@ function ChplAccessibilityStandards() {
       skeleton={(
         <ChplSystemMaintenanceLoading
           editable
+          icon={AccessibilityNewOutlinedIcon}
           label="Loading accessibility standards"
+          title="Accessibility Standards"
         />
       )}
     >

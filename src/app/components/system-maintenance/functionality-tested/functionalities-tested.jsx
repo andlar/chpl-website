@@ -260,7 +260,9 @@ function ChplFunctionalitiesTested() {
           editable
           fieldGroups={[4, 4]}
           filter
+          icon={BeenhereOutlinedIcon}
           label="Loading functionalities tested"
+          title="Functionalities Tested"
         />
       )}
     >

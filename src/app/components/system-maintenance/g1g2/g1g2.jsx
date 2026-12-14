@@ -71,7 +71,9 @@ function ChplG1g2() { // to delete when hti520270101IsOn is turned on
         <ChplSystemMaintenanceLoading
           fieldGroups={[4]}
           filter
+          icon={AssessmentOutlinedIcon}
           label="Loading G1/G2 measures"
+          title="G1/G2 Measures"
         />
       )}
     >
