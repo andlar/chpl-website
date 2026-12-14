@@ -173,7 +173,7 @@ function ChplConfirmProduct({ developer, product: initialProduct, dispatch }) {
   return (
     <ChplSkeletonGate
       isLoading={isInitialLoading || (data?.products?.length > 0 && products.length === 0)}
-      skeleton={<ChplConfirmStepLoading label="Loading products" />}
+      skeleton={<ChplConfirmStepLoading entity="product" isCreating={isCreating} label="Loading products" />}
     >
       { () => (
         <Container maxWidth="md">

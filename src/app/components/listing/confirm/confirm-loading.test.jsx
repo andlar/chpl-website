@@ -5,6 +5,7 @@ import ChplCompareUploadedAndSystemDevelopers from './compare-uploaded-and-syste
 import ChplConfirmDeveloper from './confirm-developer';
 import ChplConfirmListings from './confirm-listings';
 import ChplConfirmProduct from './confirm-product';
+import ChplConfirmStepLoading from './confirm-step-loading';
 
 import { useFetchDevelopers } from 'api/developer';
 import {
@@ -150,5 +151,36 @@ describe('comparing the uploaded developer', () => {
     render(<ChplCompareUploadedAndSystemDevelopers listing={listing} dispatch={jest.fn()} />);
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(screen.getByText('Uploaded Name')).toBeInTheDocument();
+  });
+});
+
+describe('the skeleton of a confirm step', () => {
+  it('shows the real choices, card title and inputs, all disabled', () => {
+    render(<ChplConfirmStepLoading entity="developer" label="Loading developers" />);
+    expect(screen.getByRole('status')).toHaveTextContent(/^Loading developers$/);
+    expect(screen.getByRole('button', { name: 'Choose A Developer To Use' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Create a developer' })).toBeDisabled();
+    expect(screen.getByText('Existing Developers')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Compare with uploaded information/ })).toBeDisabled();
+  });
+
+  it('keeps the Developer create form as shapes', () => {
+    render(<ChplConfirmStepLoading entity="developer" isCreating />);
+    expect(screen.getByText('Create A New Developer')).toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  });
+
+  it('shows the one-field create form of the Product step, disabled', () => {
+    render(<ChplConfirmStepLoading entity="product" isCreating announce={false} />);
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.getByText('Create A New Product')).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Product Name' })).toBeDisabled();
+  });
+
+  it('uses the Version step\'s own wording', () => {
+    render(<ChplConfirmStepLoading entity="version" />);
+    expect(screen.getByText('Choose A Version To Use')).toBeInTheDocument();
+    expect(screen.getByText('Create A Version')).toBeInTheDocument();
+    expect(screen.getByText('Existing Versions')).toBeInTheDocument();
   });
 });

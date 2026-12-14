@@ -175,7 +175,7 @@ function ChplConfirmVersion({ product, version: initialVersion, dispatch }) {
   return (
     <ChplSkeletonGate
       isLoading={isInitialLoading || (data?.length > 0 && versions.length === 0)}
-      skeleton={<ChplConfirmStepLoading label="Loading versions" />}
+      skeleton={<ChplConfirmStepLoading entity="version" isCreating={isCreating} label="Loading versions" />}
     >
       { () => (
         <Container maxWidth="md">

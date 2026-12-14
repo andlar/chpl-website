@@ -245,7 +245,7 @@ function ChplConfirmDeveloper({ listing, developer, dispatch }) {
   return (
     <ChplSkeletonGate
       isLoading={isLoading || isCopyingDevelopers}
-      skeleton={<ChplConfirmStepLoading fields={isCreating ? 10 : 1} label="Loading developers" />}
+      skeleton={<ChplConfirmStepLoading entity="developer" isCreating={isCreating} label="Loading developers" />}
     >
       { () => (
         <Container maxWidth="md">
