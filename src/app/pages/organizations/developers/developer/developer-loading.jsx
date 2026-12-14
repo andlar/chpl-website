@@ -1,7 +1,9 @@
 import React from 'react';
 import { Box } from '@mui/material';
 import Skeleton from '@mui/material/Skeleton';
+import { bool } from 'prop-types';
 
+import { ChplUsersViewLoading } from 'components/user/users-view';
 import { ChplLoadingPage, ChplSkeletonCard } from 'components/util';
 import { theme } from 'themes';
 
@@ -96,7 +98,7 @@ const renderLines = (widths) => (
   </Box>
 );
 
-function ChplDeveloperLoading() {
+function ChplDeveloperLoading({ showUsers }) {
   return (
     <ChplLoadingPage label="Loading developer">
       <Box sx={styles.mainContent}>
@@ -139,7 +141,7 @@ function ChplDeveloperLoading() {
               ))}
             </>
           ))}
-          { renderCard('30%', renderLines(['70%', '60%', '65%'])) }
+          { showUsers && <ChplUsersViewLoading announce={false} /> }
         </Box>
       </Box>
     </ChplLoadingPage>
@@ -147,3 +149,7 @@ function ChplDeveloperLoading() {
 }
 
 export default ChplDeveloperLoading;
+
+ChplDeveloperLoading.propTypes = {
+  showUsers: bool.isRequired,
+};

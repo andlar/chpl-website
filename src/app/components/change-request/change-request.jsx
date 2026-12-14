@@ -18,7 +18,7 @@ import ChplChangeRequestAttestationEdit from './types/attestation-edit';
 import ChplChangeRequestAttestationView from './types/attestation-view';
 import ChplChangeRequestDemographicsEdit from './types/demographics-edit';
 import ChplChangeRequestDemographicsView from './types/demographics-view';
-import ChplChangeRequestHistory from './change-request-history';
+import ChplChangeRequestHistory, { ChplChangeRequestHistoryLoading } from './change-request-history';
 import ChplChangeRequestListingRwtEdit from './types/listing-rwt-edit';
 import ChplChangeRequestListingRwtView from './types/listing-rwt-view';
 import ChplChangeRequestListingSbulEdit from './types/listing-sbul-edit';
@@ -30,7 +30,6 @@ import ChplActionBarConfirmation from 'components/action-bar/action-bar-confirma
 import {
   ChplAvatar,
   ChplLink,
-  ChplSkeletonCard,
   ChplSkeletonGate,
   ChplTextField,
 } from 'components/util';
@@ -121,18 +120,9 @@ const styles = {
 };
 
 const loadingStyles = {
-  // The real card's header band, without its fill: the skeleton card draws the card
-  cardHeaderContainer: {
-    display: 'grid',
-    gridTemplateColumns: 'auto 11fr',
-    padding: '16px',
-    gap: '16px',
-    alignItems: 'end',
-  },
   field: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '4px',
   },
   lines: {
     display: 'flex',
@@ -141,41 +131,49 @@ const loadingStyles = {
   },
 };
 
-const subHeaderFieldWidths = ['55%', '40%', '45%', '35%', '50%'];
+// The change request card while it loads. The card, its header band, the
+// summary labels and the history are real; the developer, request type and
+// values are shapes. The ONC-ACB label's plural depends on the data, so it's a
+// shape too. The status holds only the label, so screen readers don't read the
+// real labels as part of it.
+const subHeaderFields = [
+  { label: 'Developer:', width: '55%' },
+  { label: 'Creation Date:', width: '40%' },
+  { label: 'Request Status:', width: '45%' },
+  { label: 'Time Since Last Status Change:', width: '35%' },
+  { label: undefined, width: '50%' },
+];
 
-// The change request card while it loads: its header band, the summary fields
-// under it, and the details and history sections
 function ChplChangeRequestLoading() {
   return (
-    <Box role="status" aria-live="polite">
-      <Box component="span" sx={utilStyles.visuallyHidden}>Loading change request</Box>
-      <ChplSkeletonCard sx={styles.productCard}>
-        <Box aria-hidden="true">
-          <Box sx={loadingStyles.cardHeaderContainer}>
-            <Skeleton variant="circular" width="40px" height="40px" />
-            <Skeleton variant="text" width="40%" height="40px" />
-          </Box>
-          <Box sx={styles.cardContentContainer}>
-            <Box sx={styles.cardSubHeaderContainer}>
-              { subHeaderFieldWidths.map((width) => (
-                <Box key={width} sx={loadingStyles.field}>
-                  <Skeleton variant="text" width="30%" height="20px" />
-                  <Skeleton variant="text" width={width} height="24px" />
-                </Box>
-              ))}
-            </Box>
-            <Box sx={loadingStyles.lines}>
-              <Skeleton variant="text" width="25%" height="28px" />
-              <Skeleton variant="text" width="85%" height="24px" />
-              <Skeleton variant="text" width="70%" height="24px" />
-            </Box>
-            <Box sx={loadingStyles.lines}>
-              <Skeleton variant="text" width="20%" height="28px" />
-              <Skeleton variant="rectangular" height="120px" sx={{ borderRadius: '4px' }} />
-            </Box>
-          </Box>
+    <Box>
+      <Box component="span" sx={utilStyles.visuallyHidden} role="status" aria-live="polite">Loading change request</Box>
+      <Card sx={styles.productCard} aria-hidden="true">
+        <Box sx={styles.cardHeaderContainer}>
+          <Skeleton variant="circular" width="40px" height="40px" />
+          <Skeleton variant="text" width="40%" height="40px" />
         </Box>
-      </ChplSkeletonCard>
+        <CardContent sx={styles.cardContentContainer}>
+          <Box sx={styles.cardSubHeaderContainer}>
+            { subHeaderFields.map(({ label, width }) => (
+              <Box key={width} sx={loadingStyles.field}>
+                { label
+                  ? <Typography gutterBottom variant="subtitle2">{ label }</Typography>
+                  : <Skeleton variant="text" width="30%" height="22px" />}
+                <Skeleton variant="text" width={width} height="24px" />
+              </Box>
+            ))}
+          </Box>
+          <Divider />
+          <Box sx={loadingStyles.lines}>
+            <Skeleton variant="text" width="25%" height="28px" />
+            <Skeleton variant="text" width="85%" height="24px" />
+            <Skeleton variant="text" width="70%" height="24px" />
+          </Box>
+          <Divider />
+          <ChplChangeRequestHistoryLoading />
+        </CardContent>
+      </Card>
     </Box>
   );
 }

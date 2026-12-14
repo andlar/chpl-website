@@ -28,6 +28,7 @@ import {
 import { useFetchAtls } from 'api/atls';
 import ChplOncOrganization from 'components/onc-organization/onc-organization';
 import ChplUsers from 'components/user/users';
+import { ChplUsersViewLoading } from 'components/user/users-view';
 import {
   ChplLoadingSection,
   ChplPageBody,
@@ -94,7 +95,7 @@ function ChplOncOrganizationsLoading({ orgType, showMenu }) {
         <Box display="flex" flexDirection="column" gap="16px" aria-hidden="true">
           <ChplLoadingSection announce={false} rows={5} />
           { orgType === 'acb'
-            && <ChplLoadingSection announce={false} rows={3} />}
+            && <ChplUsersViewLoading announce={false} />}
         </Box>
       </Box>
     );

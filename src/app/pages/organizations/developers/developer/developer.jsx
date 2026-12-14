@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { useSnackbar } from 'notistack';
 import { number, oneOfType, string } from 'prop-types';
 
@@ -22,10 +22,16 @@ import ChplDemographicsCreate from 'components/demographics/demographics-create'
 import ChplRwtResultsCreate from 'components/real-world-testing/rwt-results-create';
 import ChplSbulCreate from 'components/sbul/sbul-create';
 import { ChplPageBody, ChplPageHeader, ChplSkeletonGate } from 'components/util';
-import { AnalyticsContext, DeveloperContext, useAnalyticsContext } from 'shared/contexts';
+import {
+  AnalyticsContext,
+  DeveloperContext,
+  UserContext,
+  useAnalyticsContext,
+} from 'shared/contexts';
 
 function ChplDeveloperPage({ id }) {
   const { analytics } = useAnalyticsContext();
+  const { hasAnyRole, hasAuthorityOn } = useContext(UserContext);
   const { enqueueSnackbar } = useSnackbar();
   const { data, isLoading, isSuccess } = useFetchDeveloperHierarchy({ id });
   const { mutate: deleteUserFromDeveloper } = useDeleteUserFromDeveloper();
@@ -250,7 +256,12 @@ function ChplDeveloperPage({ id }) {
   return (
     <ChplSkeletonGate
       isLoading={isLoading || !isSuccess || !developer}
-      skeleton={<ChplDeveloperLoading />}
+      skeleton={(
+        <ChplDeveloperLoading
+          showUsers={hasAnyRole(['chpl-admin', 'chpl-onc', 'chpl-onc-acb'])
+            || (hasAnyRole(['chpl-developer']) && hasAuthorityOn({ id: Number(id) }))}
+        />
+      )}
     >
       { renderDeveloper }
     </ChplSkeletonGate>

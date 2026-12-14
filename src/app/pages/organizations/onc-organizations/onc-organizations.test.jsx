@@ -75,6 +75,19 @@ describe('the ONC organizations page', () => {
       expect(screen.getByRole('status')).toHaveTextContent('Loading ONC-ACBs');
       expect(screen.queryByTestId('organization')).not.toBeInTheDocument();
     });
+
+    it('shows an ONC-ACB user the Manage Users card skeleton, with its real title, under their organization', () => {
+      renderPage({ user: acbUser });
+
+      expect(screen.getAllByRole('status')).toHaveLength(1);
+      expect(screen.getByText('Manage Users')).toBeInTheDocument();
+    });
+
+    it('shows no users card skeleton on the ONC-ATL page', () => {
+      renderPage({ orgType: 'atl', user: acbUser });
+
+      expect(screen.queryByText('Manage Users')).not.toBeInTheDocument();
+    });
   });
 
   it('shows the menu and the maintenance card once there are several organizations', () => {
