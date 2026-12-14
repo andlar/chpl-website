@@ -51,7 +51,7 @@ function ChplSbulsView({ developer, dispatch }) {
   return (
     <ChplSkeletonGate
       isLoading={isError || isLoading}
-      skeleton={<ChplLoadingSection rows={3} />}
+      skeleton={<ChplLoadingSection title="Service Base URL List" label="Loading Service Base URL List" rows={3} />}
     >
       { () => (
         <Card>

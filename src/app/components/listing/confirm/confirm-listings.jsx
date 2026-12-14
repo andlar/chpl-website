@@ -51,17 +51,25 @@ const styles = {
   },
 };
 
-// Same footer and table margins as the loaded queue, so the rows fill in where they will appear
+// Same footer as the loaded queue; the table takes the loaded table's own styles
 const loadingStyles = {
   rejectFooter: {
     display: 'flex',
     justifyContent: 'flex-end',
     padding: '16px 32px',
   },
-  table: {
-    margin: '0px 32px',
-  },
 };
+
+const headers = [
+  { text: 'Action', invisible: true },
+  { text: 'CHPL Product Number', property: 'chplProductNumber', sortable: true },
+  { text: 'Developer', property: 'developer', sortable: true },
+  { text: 'Product', property: 'product', sortable: true },
+  { text: 'Version', property: 'version', sortable: true },
+  { text: 'Certification Date', property: 'certificationDate', sortable: true },
+  { text: 'Status' },
+  { text: 'Reject Listing', invisible: true },
+];
 
 // The queue as the page shows it: the Reject selected button over a table with
 // one column for each header
@@ -73,9 +81,12 @@ function ChplConfirmListingsLoading() {
         <Box sx={loadingStyles.rejectFooter}>
           <Skeleton variant="rectangular" width="170px" height="36px" sx={{ borderRadius: '4px' }} />
         </Box>
-        <Box sx={loadingStyles.table}>
-          <ChplLoadingTable columns={8} rows={5} showControls={false} />
-        </Box>
+        <ChplLoadingTable
+          headers={headers.map((header) => (header.invisible ? '' : header.text))}
+          rows={5}
+          showControls={false}
+          sx={styles.tableContainer}
+        />
       </Box>
     </Box>
   );
@@ -196,17 +207,6 @@ function ChplConfirmListings({ onProcess }) {
 
   // Until the effect above has copied the queue into state, the table would be
   // empty, so the skeleton covers that render too
-  const headers = [
-    { text: 'Action', invisible: true },
-    { text: 'CHPL Product Number', property: 'chplProductNumber', sortable: true },
-    { text: 'Developer', property: 'developer', sortable: true },
-    { text: 'Product', property: 'product', sortable: true },
-    { text: 'Version', property: 'version', sortable: true },
-    { text: 'Certification Date', property: 'certificationDate', sortable: true },
-    { text: 'Status' },
-    { text: 'Reject Listing', invisible: true },
-  ];
-
   return (
     <ChplSkeletonGate
       isLoading={isLoading || (modernData?.length > 0 && listings.length === 0)}

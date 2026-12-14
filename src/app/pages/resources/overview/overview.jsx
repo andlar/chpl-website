@@ -108,9 +108,6 @@ const loadingStyles = {
     gap: theme.spacing(1),
     padding: '16px',
   },
-  table: {
-    marginTop: '16px',
-  },
 };
 
 // The announcements box: its heading over a line for each announcement
@@ -634,9 +631,9 @@ function ChplResourcesOverview() {
                 <ChplSkeletonGate
                   isLoading={orgsAreLoading}
                   skeleton={(
-                    <Box sx={loadingStyles.table} aria-hidden="true">
-                      <ChplLoadingTable columns={4} rows={6} showControls={false} />
-                    </Box>
+                    <Card sx={styles.tableSpacing} aria-hidden="true">
+                      <ChplLoadingTable headers={['Body', 'Name', 'Code', 'Website']} rows={6} showControls={false} framed={false} />
+                    </Card>
                   )}
                 >
                   { () => (

@@ -293,7 +293,7 @@ function ChplListingHistory(props) {
              || fetchProductsActivitiesMetadata.isLoading
              || fetchDeveloperActivitiesMetadata.isLoading
              || skeletonPreview === 'skeleton')
-            && <ChplLoadingSection title={false} variant="table" columns={3} rows={5} /> }
+            && <ChplLoadingSection title={false} variant="table" headers={['Date', 'Activity']} rows={5} /> }
           { activity.length > 0
             ? (
               <TableContainer component={Paper}>

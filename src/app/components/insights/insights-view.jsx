@@ -45,7 +45,7 @@ function ChplInsightsView({ developer }) {
   return (
     <ChplSkeletonGate
       isLoading={isLoading}
-      skeleton={<ChplLoadingSection variant="table" columns={4} rows={3} />}
+      skeleton={<ChplLoadingSection title="Access Insights" label="Loading Access Insights" variant="table" headers={['Insights Period', 'Status']} rows={3} />}
     >
       { () => (
         <Card>

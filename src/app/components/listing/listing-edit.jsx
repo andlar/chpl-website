@@ -237,7 +237,25 @@ function ChplListingEdit({
   return (
     <ChplSkeletonGate
       isLoading={isLoading}
-      skeleton={<ChplLoadingSection label="Loading listing edit form" rows={10} variant="form" />}
+      skeleton={(
+        <ChplLoadingSection
+          title="Edit Listing"
+          label="Loading listing edit form"
+          variant="form"
+          fields={[
+            'Product Code',
+            'Version Code',
+            'ICS Code',
+            'ONC-ACB',
+            'ONC-ACB Certification Id',
+            'Mandatory Disclosures',
+            'Real-World Testing Plans URL',
+            'Real-World Testing Results URL',
+            'Real-World Testing Plans Check Date',
+            'Real-World Testing Results Check Date',
+          ]}
+        />
+      )}
     >
       { () => (
         <>

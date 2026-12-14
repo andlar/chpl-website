@@ -57,7 +57,7 @@ function ChplRealWorldTestingView({ developer, dispatch }) {
   return (
     <ChplSkeletonGate
       isLoading={resultsQuery.isInitialLoading || plansQuery.isInitialLoading}
-      skeleton={<ChplLoadingSection rows={3} />}
+      skeleton={<ChplLoadingSection title="Real World Testing" label="Loading Real World Testing" rows={3} />}
     >
       { () => (
         <Card>

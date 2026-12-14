@@ -151,7 +151,28 @@ function ChplNonConformityEdit({
   return (
     <ChplSkeletonGate
       isLoading={isLoading}
-      skeleton={<ChplLoadingSection label="Loading non-conformity" rows={8} variant="form" />}
+      skeleton={(
+        <ChplLoadingSection
+          title="Non-Conformity"
+          label="Loading non-conformity"
+          variant="form"
+          fields={[
+            'Non-Conformity Type',
+            'Date of Determination',
+            'Corrective Action Plan Approval Date',
+            'Corrective Action Plan Start Date',
+            'Corrective Action Plan End Date',
+            'Corrective Action Plan Must Complete Date',
+            'Non-Conformity Close Date',
+            'Number of Sites Passed',
+            'Total Sites',
+            'Summary',
+            'Findings',
+            'Developer Explanation',
+            'Resolution',
+          ]}
+        />
+      )}
     >
       { () => (
         <>

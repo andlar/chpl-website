@@ -11,7 +11,7 @@ import {
   Typography,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
-import { func } from 'prop-types';
+import { bool, func } from 'prop-types';
 import { useFormik } from 'formik';
 import * as yup from 'yup';
 
@@ -54,7 +54,7 @@ const validationSchema = yup.object({
 });
 
 // The surveillance's title in the page header, over the activity's form card
-function ChplSurveillanceEditLoading() {
+function ChplSurveillanceEditLoading({ isNew }) {
   return (
     <Box role="status" aria-live="polite">
       <Box component="span" sx={utilStyles.visuallyHidden}>Loading surveillance activity</Box>
@@ -64,13 +64,22 @@ function ChplSurveillanceEditLoading() {
         </Container>
         <Box pt={4} sx={styles.background}>
           <Container maxWidth="lg">
-            <ChplLoadingSection announce={false} rows={6} variant="form" />
+            <ChplLoadingSection
+              announce={false}
+              title={`${isNew ? 'Initiate' : 'Edit'} Surveillance Activity`}
+              variant="form"
+              fields={['Start Date', 'End Date', 'Type']}
+            />
           </Container>
         </Box>
       </Box>
     </Box>
   );
 }
+
+ChplSurveillanceEditLoading.propTypes = {
+  isNew: bool.isRequired,
+};
 
 function ChplSurveillanceEdit({ surveillance, dispatch }) {
   const { listing } = useContext(ListingContext);
@@ -202,7 +211,7 @@ function ChplSurveillanceEdit({ surveillance, dispatch }) {
   return (
     <ChplSkeletonGate
       isLoading={isLoading}
-      skeleton={<ChplSurveillanceEditLoading />}
+      skeleton={<ChplSurveillanceEditLoading isNew={!surveillance.id} />}
     >
       { () => (
         <>

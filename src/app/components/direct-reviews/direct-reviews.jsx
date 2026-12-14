@@ -36,7 +36,7 @@ function ChplDirectReviews() {
   return (
     <ChplSkeletonGate
       isLoading={isLoading}
-      skeleton={<ChplLoadingSection variant="table" columns={5} rows={3} />}
+      skeleton={<ChplLoadingSection title="Direct Review Activities" label="Loading Direct Review Activities" variant="table" columns={5} rows={3} />}
     >
       { () => (
         <AnalyticsContext.Provider value={analyticsData}>

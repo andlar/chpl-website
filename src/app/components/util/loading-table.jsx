@@ -14,6 +14,8 @@ import {
   arrayOf,
   bool,
   number,
+  object,
+  oneOfType,
   string,
 } from 'prop-types';
 
@@ -55,6 +57,7 @@ function ChplLoadingTable({
   headers = undefined,
   rows = 10,
   showControls = true,
+  sx = undefined,
 }) {
   const columns = columnCount ?? headers?.length;
   const getContainer = () => {
@@ -116,7 +119,7 @@ function ChplLoadingTable({
             <Skeleton variant="text" width="20%" height="24px" />
           </Box>
         )}
-      <TableContainer className={className} component={getContainer()}>
+      <TableContainer className={className} component={getContainer()} sx={sx}>
         <Table sx={headers ? styles.tableWithHeaders : styles.table}>
           <TableHead>
             <TableRow>
@@ -155,4 +158,5 @@ ChplLoadingTable.propTypes = {
   headers: arrayOf(string),
   rows: number,
   showControls: bool,
+  sx: oneOfType([object, arrayOf(object)]),
 };
