@@ -122,7 +122,7 @@ A page appears in the preview when one of its skeletons calls `useSkeletonPrevie
 | Developers list | `ChplLoadingCards fieldGroups={[3]} actions={0}` |
 | Developer | `developer-loading.jsx` |
 | Listing | `listing-loading.jsx` |
-| Compare | `ChplCompareLoading` in `compare.jsx`, one column per product in the URL |
+| Compare | `ChplCompareLoading` in `compare.jsx`: the real header (its product count from the URL), card and fixed row labels, with one column per product in the URL |
 | Charts | `ChplChartsMenuLoading` and `ChplChartsTilesLoading` in `charts.jsx`, for the report menu and tiles; an open report is a `ChplPowerBiReport` |
 | CHPL Overview | `ChplOverviewAnnouncementsLoading` and a `ChplLoadingTable` in `overview.jsx`, for the announcements and the ONC-ACB and ONC-ATL table |
 | CMS ID Reverse Lookup | `ChplCmsLookupLoading` in `cms-lookup.jsx`, for the results card only |
