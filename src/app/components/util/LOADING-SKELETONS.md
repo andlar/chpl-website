@@ -129,7 +129,7 @@ A page appears in the preview when one of its skeletons calls `useSkeletonPrevie
 | My Subscriptions | `ChplManageSubscriptionLoading` in `manage-subscription.jsx` |
 | Confirm Your Subscription | `ChplConfirmSubscriptionLoading` in `confirm-subscription.jsx` |
 | Unsubscribe | `ChplUnsubscribeAllLoading` in `unsubscribe-all.jsx`, until the unsubscribe request answers |
-| API key confirmation | `ChplApiKeyConfirmLoading` in `components/api-key/api-key-confirm.jsx`, until the confirmation answers |
+| API key confirmation | `ChplApiKeyConfirmLoading` in `components/api-key/api-key-confirm.jsx`, until the confirmation answers. It shows the real card and success text, with a shape for the key, since almost every confirmation succeeds |
 | CHPL API | `ChplApiSwaggerLoading` in `api.jsx`, until Swagger UI has the definition |
 | CMS ID Creator widget | `ChplCmsDisplayLoading` in `cms-display.jsx`, the whole widget |
 
