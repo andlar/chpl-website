@@ -63,7 +63,7 @@ The ICS relationships diagram on the listing page (`ics-family.jsx`) draws nothi
 ## Adding a skeleton to a page
 
 1. **Define the skeleton in the page's own file**, as `ChplXLoading` just above the page component. It goes above, not below, because the lint rules don't allow using a function before it's defined. Name its styles `loadingStyles`, so they don't clash with the page's `styles`. `ChplOverviewAnnouncementsLoading` in `pages/resources/overview/overview.jsx` is an example. Build it from the shared pieces, copying the real page's layout styles: grid columns, gaps, padding and widths. When the real page puts a `Card` somewhere, put a `ChplSkeletonCard` there. If a skeleton is too large to sit comfortably in its page's file, an `x-loading.jsx` next to the page is fine, as the developer and listing pages have.
-2. **Size it from what you already know.** If the number of items is known before the data arrives, draw that many. The compare page takes its product count from the URL, and the CMS widget draws one chip per selected product. Otherwise use a typical count.
+2. **Size it from what you already know.** If the number of items is known before the data arrives, draw that many. The compare page takes its product count from the URL, and the CMS widget shows the real chip of each selected product. Otherwise use a typical count.
 3. **Render it in place of the part that waits**, inside the real page, rather than returning it early in place of the whole page (rule 3):
 
    ```jsx
@@ -131,7 +131,7 @@ A page appears in the preview when one of its skeletons calls `useSkeletonPrevie
 | Unsubscribe | `ChplUnsubscribeAllLoading` in `unsubscribe-all.jsx`, until the unsubscribe request answers |
 | API key confirmation | `ChplApiKeyConfirmLoading` in `components/api-key/api-key-confirm.jsx`, until the confirmation answers. It shows the real card and success text, with a shape for the key, since almost every confirmation succeeds |
 | CHPL API | `ChplApiSwaggerLoading` in `api.jsx`, until Swagger UI has the definition |
-| CMS ID Creator widget | `ChplCmsDisplayLoading` in `cms-display.jsx`, the whole widget |
+| CMS ID Creator widget | `ChplCmsDisplayLoading` in `cms-display.jsx`: the real header with a working close button, the Validation and Product Selected labels, the selected products' chips and the buttons (both disabled), and the help, with shapes for the validation |
 
 ### Pages behind a login
 
