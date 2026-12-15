@@ -113,6 +113,8 @@ Every page opens in normal mode. A change of filters or sort on the same page ke
 
 A page appears in the preview when one of its skeletons calls `useSkeletonPreview`. `ChplSkeletonGate`, `ChplPowerBiReport` and `FilterProvider` call it, and so do the API page and listing history, which hold their content on screen while they load. In overlay mode, the filter search bar and chips and the listing history stay real.
 
+The mode applies to every skeleton on the page at once, so a gate around a whole page would hide the gates of any screen inside it. A gate whose page has other screens, such as the developer page's join, edit and split screens, passes `ignorePreview` while one of those screens is open, so that screen previews its own skeletons.
+
 ## Pages with skeletons
 
 | Page | Skeleton |

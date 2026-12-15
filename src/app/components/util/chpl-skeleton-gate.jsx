@@ -30,9 +30,16 @@ const styles = {
 // isn't built before then.
 //
 // TEMPORARY (OCD-5614): the skeleton preview can also force the skeleton on, or
-// draw it over the loaded content
-function ChplSkeletonGate({ children, isLoading, skeleton }) {
-  const preview = useSkeletonPreview();
+// draw it over the loaded content. `ignorePreview` keeps an outer gate out of
+// the preview while a screen inside it, with gates of its own, is showing
+function ChplSkeletonGate({
+  children,
+  ignorePreview = false,
+  isLoading,
+  skeleton,
+}) {
+  const previewMode = useSkeletonPreview();
+  const preview = ignorePreview ? 'off' : previewMode;
   const content = () => (typeof children === 'function' ? children() : children);
 
   if (isLoading || preview === 'skeleton') { return skeleton; }
@@ -57,6 +64,7 @@ export default ChplSkeletonGate;
 
 ChplSkeletonGate.propTypes = {
   children: oneOfType([func, node]).isRequired,
+  ignorePreview: bool,
   isLoading: bool.isRequired,
   skeleton: node.isRequired,
 };
