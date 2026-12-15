@@ -90,18 +90,16 @@ const styles = {
   },
 };
 
-// While the report list loads, the menu and the tiles are the only parts that
-// wait on it. The header and the introduction's text are real from the start
+// While the report list loads, the report buttons and the tiles are the only
+// parts that wait on it. The header, the menu's Charts button and the
+// introduction's text are real from the start
 const loadingStyles = {
   menu: {
     width: '350px',
     maxWidth: '100%',
   },
-  menuContent: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '4px',
-    padding: '16px',
+  menuRow: {
+    pointerEvents: 'none',
   },
   tile: {
     width: '48%',
@@ -109,36 +107,59 @@ const loadingStyles = {
       width: '100%',
     },
   },
+  // Same padding as a tile's CardContent, with its title centred
   tileContent: {
     display: 'flex',
-    flexDirection: 'column',
-    gap: theme.spacing(1),
+    justifyContent: 'center',
     padding: '32px',
   },
 };
 
-const menuWidths = ['40%', '75%', '65%', '80%', '70%', '60%', '75%'];
-const tileWidths = ['70%', '55%', '65%', '60%', '75%', '50%'];
+const menuWidths = ['75%', '65%', '80%', '70%', '60%', '75%'];
+const tileWidths = ['50%', '40%', '45%', '55%', '40%', '50%'];
 
-// The report menu card, with a line for each report's button
+// The real menu card and its Charts button, with a shape for each report's button
 function ChplChartsMenuLoading() {
   return (
-    <ChplSkeletonCard sx={loadingStyles.menu}>
-      <Box sx={loadingStyles.menuContent} aria-hidden="true">
-        { menuWidths.map((width) => (
-          <Skeleton key={width} variant="text" width={width} height="36px" />
-        ))}
-      </Box>
-    </ChplSkeletonCard>
+    <Card sx={[styles.stickyCard, loadingStyles.menu]}>
+      <CardContent>
+        <Box sx={styles.cardButtons}>
+          <Button
+            color="primary"
+            sx={[styles.menuButton, styles.activeMenuButton]}
+            fullWidth
+            variant="text"
+          >
+            Charts
+          </Button>
+          { menuWidths.map((width, idx) => (
+            <Button
+              // eslint-disable-next-line react/no-array-index-key
+              key={idx}
+              component="div"
+              role="presentation"
+              tabIndex={-1}
+              disabled
+              disableRipple
+              fullWidth
+              variant="text"
+              sx={[styles.menuButton, loadingStyles.menuRow]}
+            >
+              <Skeleton variant="text" width={width} aria-hidden="true" />
+            </Button>
+          ))}
+        </Box>
+      </CardContent>
+    </Card>
   );
 }
 
-// The introduction's report tiles, each a card with its icon and title
+// The introduction's report tiles, each a card with its title centred
 function ChplChartsTilesLoading() {
-  return tileWidths.map((width) => (
-    <ChplSkeletonCard key={width} sx={loadingStyles.tile}>
+  return tileWidths.map((width, idx) => (
+    // eslint-disable-next-line react/no-array-index-key
+    <ChplSkeletonCard key={idx} sx={loadingStyles.tile}>
       <Box sx={loadingStyles.tileContent} aria-hidden="true">
-        <Skeleton variant="circular" width="40px" height="40px" />
         <Skeleton variant="text" width={width} height="24px" />
       </Box>
     </ChplSkeletonCard>
