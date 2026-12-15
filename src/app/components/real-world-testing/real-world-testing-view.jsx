@@ -9,7 +9,7 @@ import {
   ListItem,
   Typography,
 } from '@mui/material';
-import { func } from 'prop-types';
+import { bool, func } from 'prop-types';
 
 import { useFetchRealWorldTestingPlans, useFetchRealWorldTestingResults } from 'api/developer';
 import { ChplLink, ChplLoadingSection, ChplSkeletonGate } from 'components/util';
@@ -22,6 +22,14 @@ const styles = {
     display: 'grid',
     gap: '16px',
   },
+};
+
+function ChplRealWorldTestingViewLoading({ announce = true }) {
+  return <ChplLoadingSection announce={announce} title="Real World Testing" label="Loading Real World Testing" rows={3} />;
+}
+
+ChplRealWorldTestingViewLoading.propTypes = {
+  announce: bool,
 };
 
 function ChplRealWorldTestingView({ developer, dispatch }) {
@@ -57,7 +65,7 @@ function ChplRealWorldTestingView({ developer, dispatch }) {
   return (
     <ChplSkeletonGate
       isLoading={resultsQuery.isInitialLoading || plansQuery.isInitialLoading}
-      skeleton={<ChplLoadingSection title="Real World Testing" label="Loading Real World Testing" rows={3} />}
+      skeleton={<ChplRealWorldTestingViewLoading />}
     >
       { () => (
         <Card>
@@ -126,6 +134,7 @@ function ChplRealWorldTestingView({ developer, dispatch }) {
 }
 
 export default ChplRealWorldTestingView;
+export { ChplRealWorldTestingViewLoading };
 
 ChplRealWorldTestingView.propTypes = {
   developer: developerPropType.isRequired,

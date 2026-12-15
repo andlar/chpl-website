@@ -5,11 +5,20 @@ import {
   CardHeader,
   Typography,
 } from '@mui/material';
+import { bool } from 'prop-types';
 
 import { useFetchDirectReviews } from 'api/developer';
 import ChplDirectReviewsView from 'components/listing/details/compliance/direct-reviews';
 import { ChplLoadingSection, ChplSkeletonGate } from 'components/util';
 import { AnalyticsContext, DeveloperContext, useAnalyticsContext } from 'shared/contexts';
+
+function ChplDirectReviewsLoading({ announce = true }) {
+  return <ChplLoadingSection announce={announce} title="Direct Review Activities" label="Loading Direct Review Activities" variant="table" columns={5} rows={3} />;
+}
+
+ChplDirectReviewsLoading.propTypes = {
+  announce: bool,
+};
 
 function ChplDirectReviews() {
   const { analytics } = useAnalyticsContext();
@@ -36,7 +45,7 @@ function ChplDirectReviews() {
   return (
     <ChplSkeletonGate
       isLoading={isLoading}
-      skeleton={<ChplLoadingSection title="Direct Review Activities" label="Loading Direct Review Activities" variant="table" columns={5} rows={3} />}
+      skeleton={<ChplDirectReviewsLoading />}
     >
       { () => (
         <AnalyticsContext.Provider value={analyticsData}>
@@ -77,6 +86,7 @@ function ChplDirectReviews() {
 }
 
 export default ChplDirectReviews;
+export { ChplDirectReviewsLoading };
 
 ChplDirectReviews.propTypes = {
 };

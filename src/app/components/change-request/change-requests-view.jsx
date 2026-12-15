@@ -1,11 +1,20 @@
 import React, { useContext, useEffect, useState } from 'react';
 import {
-  Box, Button, Card, CardContent, CardHeader, MenuItem, MenuList,
+  Box,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  MenuItem,
+  MenuList,
 } from '@mui/material';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import Moment from 'react-moment';
 import {
-  arrayOf, bool, func, string,
+  arrayOf,
+  bool,
+  func,
+  string,
 } from 'prop-types';
 
 import ChplChangeRequest from './change-request';
@@ -52,6 +61,25 @@ const styles = {
   noResultsContainer: {
     padding: '16px 32px',
   },
+};
+
+// A developer user's cards have no developer title row and one row of fields
+function ChplChangeRequestsResultsLoading({ announce = true, isDeveloper }) {
+  return (
+    <ChplLoadingCards
+      announce={announce}
+      title={!isDeveloper}
+      fieldGroups={isDeveloper
+        ? [[{}, {}, {}]]
+        : [[{}, {}, {}], [{ flex: '0 1 calc((100% - 56px) / 3)' }, { flex: '0 1 calc((100% - 56px) / 3)' }]]}
+      actions={1}
+    />
+  );
+}
+
+ChplChangeRequestsResultsLoading.propTypes = {
+  announce: bool,
+  isDeveloper: bool.isRequired,
 };
 
 const getResultsContainerStyles = (embedded) => ({
@@ -176,13 +204,7 @@ function ChplChangeRequestsView({
         <ChplSkeletonGate
           isLoading={showLoading}
           skeleton={(
-            <ChplLoadingCards
-              title={!isDeveloper}
-              fieldGroups={isDeveloper
-                ? [[{}, {}, {}]]
-                : [[{}, {}, {}], [{ flex: '0 1 calc((100% - 56px) / 3)' }, { flex: '0 1 calc((100% - 56px) / 3)' }]]}
-              actions={1}
-            />
+            <ChplChangeRequestsResultsLoading isDeveloper={isDeveloper} />
           )}
         >
           { () => (
@@ -345,6 +367,7 @@ function ChplChangeRequestsView({
 }
 
 export default ChplChangeRequestsView;
+export { ChplChangeRequestsResultsLoading };
 
 ChplChangeRequestsView.propTypes = {
   disallowedFilters: arrayOf(string).isRequired,
