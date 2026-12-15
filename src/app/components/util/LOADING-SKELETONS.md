@@ -90,7 +90,7 @@ The skeleton preview is a temporary design aid for OCD-5614. It lets you show an
 
 ### Turning it on
 
-- **Locally:** run `yarn start --env.skeletonPreview`. The dev server then serves an `env-config.js` that turns the preview on.
+- **Locally:** run `yarn start --env skeletonPreview`. The dev server then serves an `env-config.js` that turns the preview on.
 - **In the container:** set `SKELETON_PREVIEW=true`. The entrypoint writes it into `env-config.js`. Any other value, or no value, leaves the preview off.
 
 When the preview is off, every page loads as usual and the button doesn't appear.

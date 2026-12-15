@@ -1,21 +1,21 @@
-const webpack = require('webpack');
 const path = require('path');
-const HtmlWebpackPlugin = require('html-webpack-plugin');
-const CleanWebpackPlugin = require('clean-webpack-plugin');
 
-module.exports = (env) => {
-  if (!env) {
-    env = {};
-  }
-  if (!env.NODE_ENV) {
-    env.NODE_ENV = 'development'; // default to development if not provided
-  }
+const webpack = require('webpack');
+const HtmlWebpackPlugin = require('html-webpack-plugin');
+
+module.exports = (envArg) => {
+  const env = {
+    ...envArg,
+    NODE_ENV: envArg?.NODE_ENV || 'development',
+  };
   const config = {
     mode: env.NODE_ENV,
     resolve: {
       modules: ['src/app', 'node_modules'],
     },
-    cache: false,
+    // The dev server keeps webpack's memory cache, so a rebuild only recompiles what changed;
+    // builds for deployment stay uncached
+    cache: env.server ? { type: 'memory' } : false,
     entry: {
       app: path.resolve(__dirname, './src/app/index.js'),
     },
@@ -150,37 +150,60 @@ module.exports = (env) => {
         },
       },
     };
-    config.plugins.push(new CleanWebpackPlugin(['dist']));
+    config.output = { ...config.output, clean: true };
   }
   if (env.NODE_ENV === 'development') {
     config.devtool = 'inline-source-map';
   }
   if (env.server) {
+    // webpack-dev-server 5 prints nothing when a rebuild starts, only the summary when it ends,
+    // so log one line as soon as a change is picked up
+    config.plugins.push({
+      apply: (compiler) => {
+        const logger = compiler.getInfrastructureLogger('chpl-dev-server');
+        compiler.hooks.watchRun.tap('ChplRebuildLogger', (watchCompiler) => {
+          if (!watchCompiler.modifiedFiles) { return; } // the first build has its own output
+          // modifiedFiles can also hold folders; list up to 3 files
+          const changed = [...watchCompiler.modifiedFiles]
+            .filter((file) => path.extname(file))
+            .map((file) => path.relative(__dirname, file));
+          const more = changed.length > 3 ? ` and ${changed.length - 3} more` : '';
+          logger.info(changed.length ? `Compiling (changed: ${changed.slice(0, 3).join(', ')}${more})...` : 'Compiling...');
+        });
+      },
+    });
+    // Version 5 listens on every interface and turns on hot module replacement and the
+    // error overlay by default; keep version 3's behaviour on all three
     config.devServer = {
-      clientLogLevel: 'silent',
-      disableHostCheck: true,
-      // webpack-dev-server 3 only adds its live-reload client for a `web` target,
-      // but webpack 5 resolves the target to `browserslist` (from .browserslistrc)
-      // before the dev server looks, so without this the page never reloads
-      injectClient: true,
+      allowedHosts: 'all',
+      client: {
+        logging: 'none',
+        overlay: false,
+      },
+      host: 'localhost',
+      hot: false,
       liveReload: true,
       port: 3000,
-      proxy: {
-        '/rest': {
-          target: env.useDev ? 'https://chpl-dev.healthit.gov/rest' : 'http://localhost:8181/chpl-service',
-          changeOrigin: env.useDev,
-          pathRewrite: { '^/rest': '' },
-        },
-      },
+      proxy: [{
+        context: ['/rest'],
+        target: env.useDev ? 'https://chpl-dev.healthit.gov/rest' : 'http://localhost:8181/chpl-service',
+        changeOrigin: !!env.useDev,
+        pathRewrite: { '^/rest': '' },
+      }],
     };
-    // TEMPORARY (OCD-5614): `yarn start --env.skeletonPreview` turns on the
+    // TEMPORARY (OCD-5614): `yarn start --env skeletonPreview` turns on the
     // skeleton preview. The container's entrypoint writes env-config.js; the dev
     // server has no such file, so it answers for it here
     if (env.skeletonPreview) {
-      config.devServer.before = (app) => {
-        app.get('/env-config.js', (req, res) => {
-          res.type('application/javascript').send('window.__env = window.__env || {};\nwindow.__env.SKELETON_PREVIEW = true;\n');
+      config.devServer.setupMiddlewares = (middlewares) => {
+        middlewares.unshift({
+          name: 'chpl-skeleton-preview-env',
+          path: '/env-config.js',
+          middleware: (req, res) => {
+            res.type('application/javascript').send('window.__env = window.__env || {};\nwindow.__env.SKELETON_PREVIEW = true;\n');
+          },
         });
+        return middlewares;
       };
     }
   }
