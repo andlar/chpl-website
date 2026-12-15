@@ -26,8 +26,8 @@ import { useFetchComplaintTypes, useFetchComplainantTypes } from 'api/data';
 import { useFetchListings as useFetchListingsBasic } from 'api/listing';
 import { useFetchListings } from 'api/search';
 import { useFetchCriteria } from 'api/standards';
-import { ChplActionBar, useActionBar } from 'components/action-bar';
-import { ChplSkeletonCard, ChplSkeletonGate, ChplTextField } from 'components/util';
+import { ChplActionBar, ChplActionBarLoading, useActionBar } from 'components/action-bar';
+import { ChplSkeletonGate, ChplTextField } from 'components/util';
 import { sortCriteria } from 'services/criteria.service';
 import { compareStrings } from 'services/sort.service';
 import { complaint as complaintPropType } from 'shared/prop-types';
@@ -64,68 +64,79 @@ const styles = {
 };
 
 const loadingStyles = {
-  // The padding of the real card's CardHeader and CardContent
-  header: {
-    padding: '16px',
-  },
-  body: {
-    padding: '16px',
-  },
   field: {
     borderRadius: '4px',
   },
-  toggle: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-  },
 };
 
-// One entry per column of the form: the fields under its heading, and how tall
-// each one is. Parties Contacted is a column of switches.
-const loadingColumns = [
-  { key: 'general', fields: ['56px', '56px', '56px', '56px', '56px', '56px', '56px', '56px'] },
-  { key: 'summary', fields: ['128px', '128px'] },
-  { key: 'review', fields: ['56px', '56px', '56px', '56px'] },
-  { key: 'parties', toggles: 4 },
+const parties = [
+  { id: 'complainant-contacted', name: 'complainantContacted', label: 'Complainant Contacted' },
+  { id: 'developer-contacted', name: 'developerContacted', label: 'Developer Contacted' },
+  { id: 'onc-atl-contacted', name: 'oncAtlContacted', label: 'ONC-ATL Contacted' },
+  { id: 'flag-for-onc-review', name: 'flagForOncReview', label: 'Informed ONC per \u00a7170.523(s)' },
 ];
 
-// The complaint form while the lists it chooses from load
-function ChplComplaintEditLoading() {
+// The form's columns, each with its heading and the height of each of its fields
+const loadingColumns = [
+  { heading: 'General Info', fields: ['56px', '56px', '56px', '56px', '56px', '56px', '56px', '56px'] },
+  { heading: 'Summary and Actions', fields: ['128px', '128px'] },
+  { heading: 'Review Info', fields: ['56px', '56px', '56px', '56px'] },
+];
+
+// The complaint form while the lists it chooses from load. The complaint is
+// already known, so its title, ONC-ACB and switch settings are real; the
+// fields that need the lists are shapes
+function ChplComplaintEditLoading({ complaint }) {
+  const field = (height, key) => (
+    <Skeleton key={key} variant="rectangular" height={height} sx={loadingStyles.field} aria-hidden="true" />
+  );
+
   return (
-    <Box role="status" aria-live="polite">
-      <Box component="span" sx={utilStyles.visuallyHidden}>Loading complaint form</Box>
-      <ChplSkeletonCard>
-        <Box aria-hidden="true">
-          <Box sx={loadingStyles.header}>
-            <Skeleton variant="text" width="25%" height="32px" />
-          </Box>
-          <Box sx={loadingStyles.body}>
-            <Skeleton variant="rectangular" height="56px" sx={loadingStyles.field} />
-            <Box sx={styles.content}>
-              { loadingColumns.map((column) => (
-                <Box key={column.key} sx={styles.dataEntry}>
-                  <Skeleton variant="text" width="50%" height="28px" />
-                  { column.fields?.map((height, idx) => (
-                    // eslint-disable-next-line react/no-array-index-key
-                    <Skeleton key={idx} variant="rectangular" height={height} sx={loadingStyles.field} />
-                  ))}
-                  { [...Array(column.toggles ?? 0)].map((_toggle, idx) => (
-                    // eslint-disable-next-line react/no-array-index-key
-                    <Box key={idx} sx={loadingStyles.toggle}>
-                      <Skeleton variant="rounded" width="34px" height="14px" />
-                      <Skeleton variant="text" width="60%" height="24px" />
-                    </Box>
-                  ))}
-                </Box>
+    <>
+      <Box component="span" sx={utilStyles.visuallyHidden} role="status" aria-live="polite">Loading complaint form</Box>
+      <Card>
+        <CardHeader
+          title={complaint.id ? 'Edit Complaint' : 'Create Complaint'}
+          subheader={complaint.acbComplaintId}
+        />
+        <CardContent>
+          { complaint.id
+            ? (
+              <Typography style={{ fontWeight: '600' }} variant="h5">
+                ONC-ACB:
+                {' '}
+                {complaint.certificationBody?.name}
+              </Typography>
+            )
+            : field('56px')}
+          <Box sx={styles.content}>
+            { loadingColumns.map((column) => (
+              <Box key={column.heading} sx={styles.dataEntry}>
+                <Typography variant="subtitle1">{ column.heading }</Typography>
+                { column.fields.map((height, idx) => field(height, idx)) }
+              </Box>
+            ))}
+            <Box sx={styles.dataEntry}>
+              <Typography variant="subtitle1">Parties Contacted</Typography>
+              { parties.map((party) => (
+                <FormControlLabel
+                  key={party.id}
+                  control={<Switch color="primary" checked={!!complaint[party.name]} disabled />}
+                  label={party.label}
+                />
               ))}
             </Box>
           </Box>
-        </Box>
-      </ChplSkeletonCard>
-    </Box>
+        </CardContent>
+      </Card>
+      <ChplActionBarLoading buttons={complaint.id ? 3 : 2} />
+    </>
   );
 }
+
+ChplComplaintEditLoading.propTypes = {
+  complaint: complaintPropType.isRequired,
+};
 
 const validationSchema = yup.object({
   certificationBody: yup.object()
@@ -447,7 +458,7 @@ function ChplComplaintEdit({ complaint: initialComplaint, dispatch }) {
   return (
     <ChplSkeletonGate
       isLoading={isLoading}
-      skeleton={<ChplComplaintEditLoading />}
+      skeleton={<ChplComplaintEditLoading complaint={initialComplaint} />}
     >
       { () => (
         <>
@@ -762,54 +773,21 @@ function ChplComplaintEdit({ complaint: initialComplaint, dispatch }) {
                 </Box>
                 <Box sx={styles.dataEntry}>
                   <Typography variant="subtitle1">Parties Contacted</Typography>
-                  <FormControlLabel
-                    control={(
-                      <Switch
-                        id="complainant-contacted"
-                        name="complainantContacted"
-                        color="primary"
-                        checked={formik.values.complainantContacted}
-                        onChange={formik.handleChange}
-                      />
-                    )}
-                    label="Complainant Contacted"
-                  />
-                  <FormControlLabel
-                    control={(
-                      <Switch
-                        id="developer-contacted"
-                        name="developerContacted"
-                        color="primary"
-                        checked={formik.values.developerContacted}
-                        onChange={formik.handleChange}
-                      />
-                    )}
-                    label="Developer Contacted"
-                  />
-                  <FormControlLabel
-                    control={(
-                      <Switch
-                        id="onc-atl-contacted"
-                        name="oncAtlContacted"
-                        color="primary"
-                        checked={formik.values.oncAtlContacted}
-                        onChange={formik.handleChange}
-                      />
-                    )}
-                    label="ONC-Atl Contacted"
-                  />
-                  <FormControlLabel
-                    control={(
-                      <Switch
-                        id="flag-for-onc-review"
-                        name="flagForOncReview"
-                        color="primary"
-                        checked={formik.values.flagForOncReview}
-                        onChange={formik.handleChange}
-                      />
-                    )}
-                    label="Informed ONC per &sect;170.523(s)"
-                  />
+                  { parties.map((party) => (
+                    <FormControlLabel
+                      key={party.id}
+                      control={(
+                        <Switch
+                          id={party.id}
+                          name={party.name}
+                          color="primary"
+                          checked={formik.values[party.name]}
+                          onChange={formik.handleChange}
+                        />
+                      )}
+                      label={party.label}
+                    />
+                  ))}
                 </Box>
               </Box>
             </CardContent>

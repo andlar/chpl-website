@@ -140,7 +140,7 @@ A page appears in the preview when one of its skeletons calls `useSkeletonPrevie
 | System Maintenance sub-pages | `ChplSystemMaintenanceLoading` in `components/system-maintenance/system-maintenance-loading.jsx`, shared by every sub-page and sized to its cards. Each page passes its card's real `title` and `icon`. The results have the bordered header and cards with their buttons below the details, like the loaded page's `resultsHeaderSx`, `resultCardSx` and `actionsBelow`. System jobs have `ChplSystemJobsLoading` in `system-jobs.jsx`, with a real card for each of its lists (`ChplSystemMaintenanceCardLoading`). The subscriptions list draws its results with `ChplSystemMaintenanceResults` |
 | Change requests | `ChplLoadingCards` shaped by role in `change-requests-view.jsx`; one request has `ChplChangeRequestLoading` in `change-request.jsx` |
 | Activity and Questionable Activity | `ChplLoadingCards` shaped to their cards |
-| Complaints | `ChplLoadingCards` shaped by role; the edit form has `ChplComplaintEditLoading` |
+| Complaints | `ChplLoadingCards` shaped by role; the edit form has `ChplComplaintEditLoading`: the real title, section headings and switches (disabled, set to the complaint's values), shapes for the fields, and the action bar's button shapes |
 | Users, and the users card on ONC-ACB and developer pages | `ChplUsersViewLoading` in `components/user/users-view.jsx` |
 | ONC-ACBs and ONC-ATLs | `ChplOncOrganizationsLoading` in `onc-organizations.jsx`, shaped by role |
 | Surveillance Reporting | `ChplSurveillanceReportingLoading` in `reporting.jsx`; one ONC-ACB's report has `ChplReportLoading` in `report.jsx` |
