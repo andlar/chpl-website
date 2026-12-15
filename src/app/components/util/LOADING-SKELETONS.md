@@ -143,7 +143,8 @@ A page appears in the preview when one of its skeletons calls `useSkeletonPrevie
 | Complaints | `ChplLoadingCards` shaped by role; the edit form has `ChplComplaintEditLoading`: the real title, section headings and switches (disabled, set to the complaint's values), shapes for the fields, and the action bar's button shapes |
 | Users, and the users card on ONC-ACB and developer pages | `ChplUsersViewLoading` in `components/user/users-view.jsx` |
 | ONC-ACBs and ONC-ATLs | `ChplOncOrganizationsLoading` in `onc-organizations.jsx`, shaped by role |
-| Surveillance Reporting | `ChplSurveillanceReportingLoading` in `reporting.jsx`; one ONC-ACB's report has `ChplReportLoading` in `report.jsx` |
+| Surveillance Reporting | `ChplSurveillanceReportingLoading` in `reporting.jsx`: the ONC-ACB menu's rows with shapes for the names and greyed arrows, beside the real introduction card; one ONC-ACB's report has `ChplReportLoading` in `report.jsx`: the real ONC-ACB name, Active Year dropdown (disabled), quarter titles and Annual Summary, with shapes for the quarters' date ranges and the buttons |
+| Quarterly surveillance report, view and edit | `ChplQuarterListingsLoading` in `quarter-listings-loading.jsx`, inside the real "Listings with relevant surveillance" card, until the listings arrive; the surveillance data form has `ChplQuarterEditListingSurveillanceDataLoading` in `quarter-edit-listing-surveillance-data.jsx`: the real k1 switch (disabled, set to its value) and shapes for the fields |
 | Confirm Listings | `ChplConfirmListingsLoading` in `confirm-listings.jsx` |
 | Confirm a listing | `ChplConfirmLoading` in `confirm.jsx`; each step has `ChplConfirmStepLoading` in `components/listing/confirm/confirm-step-loading.jsx` |
 | Scheduled Reports | `ChplReportsLoading` in `reports.jsx`, both cards together |
