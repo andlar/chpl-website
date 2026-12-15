@@ -28,7 +28,6 @@ import {
   ChplLoadingTable,
   ChplPageBody,
   ChplPageHeader,
-  ChplSkeletonCard,
   ChplSkeletonGate,
   InternalScrollButton,
 } from 'components/util';
@@ -101,25 +100,20 @@ const getOrgs = (query, key) => {
 
 // Only the announcements and the ONC-ACB and ONC-ATL table wait on data; the
 // rest of the page is static and is real from the start
-const loadingStyles = {
-  announcements: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: theme.spacing(1),
-    padding: '16px',
-  },
-};
 
-// The announcements box: its heading over a line for each announcement
+// The real announcements box and heading, assuming more than one announcement,
+// with a line for each
 function ChplOverviewAnnouncementsLoading() {
   return (
-    <ChplSkeletonCard>
-      <Box sx={loadingStyles.announcements} aria-hidden="true">
-        <Skeleton variant="text" width="30%" height="32px" />
-        <Skeleton variant="text" width="90%" height="22px" />
-        <Skeleton variant="text" width="70%" height="22px" />
-      </Box>
-    </ChplSkeletonCard>
+    <Box sx={styles.infoBox}>
+      <Typography sx={styles.announcement} variant="h2">
+        Announcements
+      </Typography>
+      <ul aria-hidden="true">
+        <li><Skeleton variant="text" width="90%" height="22px" /></li>
+        <li><Skeleton variant="text" width="70%" height="22px" /></li>
+      </ul>
+    </Box>
   );
 }
 
