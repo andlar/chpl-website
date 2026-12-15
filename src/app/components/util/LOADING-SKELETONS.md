@@ -56,6 +56,10 @@ If the shape depends on a flag or a role, work it out on the page and pass the r
 
 A skeleton stands in for content that's arriving. It doesn't replace a loader that reports an action in progress: a spinner on a save or Validate button, a per-row status such as an upload still processing, a progress circle, or a small count that's being worked out. Leave those as they are.
 
+## Parts with no skeleton
+
+The ICS relationships diagram on the listing page (`ics-family.jsx`) draws nothing until its data arrives. The listing page's skeleton shows Certification History as for a listing without ICS relationships, so a skeleton for the diagram would stand in for content most listings never show.
+
 ## Adding a skeleton to a page
 
 1. **Define the skeleton in the page's own file**, as `ChplXLoading` just above the page component. It goes above, not below, because the lint rules don't allow using a function before it's defined. Name its styles `loadingStyles`, so they don't clash with the page's `styles`. `ChplOverviewAnnouncementsLoading` in `pages/resources/overview/overview.jsx` is an example. Build it from the shared pieces, copying the real page's layout styles: grid columns, gaps, padding and widths. When the real page puts a `Card` somewhere, put a `ChplSkeletonCard` there. If a skeleton is too large to sit comfortably in its page's file, an `x-loading.jsx` next to the page is fine, as the developer and listing pages have.
