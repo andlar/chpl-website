@@ -44,6 +44,13 @@ const styles = {
       borderBottom: 'none',
     },
   },
+  button: {
+    borderRadius: '4px',
+  },
+  checkbox: {
+    borderRadius: '2px',
+    margin: '0 12px',
+  },
   tableWithHeaders: {
     '& .MuiTableBody-root .MuiTableCell-root': {
       borderBottom: 'none',
@@ -103,12 +110,30 @@ function ChplLoadingTable({
     </>
   );
 
+  const renderCell = (rowIdx, colIdx) => {
+    switch (cellVariants[colIdx]) {
+      case 'button':
+        return <Skeleton variant="rectangular" width="150px" height="36px" sx={styles.button} />;
+      case 'checkbox':
+        return <Skeleton variant="rectangular" width="18px" height="18px" sx={styles.checkbox} />;
+      case 'icon':
+        return <Skeleton variant="circular" width="35px" height="35px" />;
+      case 'twoLines':
+        return (
+          <>
+            <Skeleton variant="text" width="70px" height="24px" />
+            <Skeleton variant="text" width="80px" height="24px" />
+          </>
+        );
+      default:
+        return <Skeleton variant="text" width={cellWidths[(rowIdx + colIdx) % cellWidths.length]} height="24px" />;
+    }
+  };
+
   const renderGenericRow = (rowIdx) => [...Array(columns)].map((_col, colIdx) => (
     // eslint-disable-next-line react/no-array-index-key
     <TableCell key={colIdx}>
-      { cellVariants[colIdx] === 'icon'
-        ? <Skeleton variant="circular" width="35px" height="35px" />
-        : <Skeleton variant="text" width={cellWidths[(rowIdx + colIdx) % cellWidths.length]} height="24px" />}
+      { renderCell(rowIdx, colIdx) }
     </TableCell>
   ));
 
@@ -156,7 +181,7 @@ function ChplLoadingTable({
 export default ChplLoadingTable;
 
 ChplLoadingTable.propTypes = {
-  cellVariants: arrayOf(oneOf(['icon', 'text'])),
+  cellVariants: arrayOf(oneOf(['button', 'checkbox', 'icon', 'text', 'twoLines'])),
   className: string,
   columns: number,
   framed: bool,

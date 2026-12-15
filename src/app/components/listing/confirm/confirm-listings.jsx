@@ -16,7 +16,6 @@ import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import DeleteIcon from '@mui/icons-material/Delete';
 import CircularProgress from '@mui/material/CircularProgress';
 import FeedbackIcon from '@mui/icons-material/Feedback';
-import Skeleton from '@mui/material/Skeleton';
 import { useSnackbar } from 'notistack';
 
 import { useFetchPendingListing, useFetchPendingListings, useRejectPendingListing } from 'api/pending-listings';
@@ -51,15 +50,6 @@ const styles = {
   },
 };
 
-// Same footer as the loaded queue; the table takes the loaded table's own styles
-const loadingStyles = {
-  rejectFooter: {
-    display: 'flex',
-    justifyContent: 'flex-end',
-    padding: '16px 32px',
-  },
-};
-
 const headers = [
   { text: 'Action', invisible: true },
   { text: 'CHPL Product Number', property: 'chplProductNumber', sortable: true },
@@ -71,24 +61,33 @@ const headers = [
   { text: 'Reject Listing', invisible: true },
 ];
 
-// The queue as the page shows it: the Reject selected button over a table with
-// one column for each header
+// Skeleton for the queue while it loads: the real page header, Reject selected
+// button and column headers, with shapes sized to each column's content
 function ChplConfirmListingsLoading() {
   return (
-    <Box role="status" aria-live="polite">
-      <Box component="span" sx={utilStyles.visuallyHidden}>Loading products in the process of upload</Box>
-      <Box aria-hidden="true">
-        <Box sx={loadingStyles.rejectFooter}>
-          <Skeleton variant="rectangular" width="170px" height="36px" sx={{ borderRadius: '4px' }} />
+    <>
+      <ChplPageHeader text="View Products in the process of upload" />
+      <ChplPageBody>
+        <Box component="span" sx={utilStyles.visuallyHidden} role="status" aria-live="polite">Loading products in the process of upload</Box>
+        <Box sx={styles.rejectFooter}>
+          <Button
+            sx={styles.deleteButton}
+            variant="contained"
+            startIcon={<DeleteIcon />}
+            disabled
+          >
+            Reject selected
+          </Button>
         </Box>
         <ChplLoadingTable
           headers={headers.map((header) => (header.invisible ? '' : header.text))}
+          cellVariants={['button', 'text', 'text', 'text', 'text', 'text', 'twoLines', 'checkbox']}
           rows={5}
           showControls={false}
           sx={styles.tableContainer}
         />
-      </Box>
-    </Box>
+      </ChplPageBody>
+    </>
   );
 }
 

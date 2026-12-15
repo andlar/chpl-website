@@ -64,8 +64,18 @@ describe('the queue of listings to confirm', () => {
   it('shows the skeleton, not "No products currently in queue", while the queue loads', () => {
     useFetchPendingListings.mockReturnValue(query({ isLoading: true }));
     render(<ChplConfirmListings onProcess={jest.fn()} />);
-    expect(screen.getByRole('status')).toHaveTextContent('Loading products in the process of upload');
+    expect(screen.getByRole('status')).toHaveTextContent(/^Loading products in the process of upload$/);
     expect(screen.queryByText('No products currently in queue')).not.toBeInTheDocument();
+  });
+
+  it('shows the real page header, Reject selected button and column headers in the skeleton', () => {
+    useFetchPendingListings.mockReturnValue(query({ isLoading: true }));
+    render(<ChplConfirmListings onProcess={jest.fn()} />);
+    expect(screen.getByRole('heading', { name: 'View Products in the process of upload' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reject selected' })).toBeDisabled();
+    ['CHPL Product Number', 'Developer', 'Product', 'Version', 'Certification Date', 'Status']
+      .forEach((header) => expect(screen.getByRole('columnheader', { name: header })).toBeInTheDocument());
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   });
 
   it('still says the queue is empty once it loads with nothing in it', () => {

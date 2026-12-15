@@ -52,6 +52,16 @@ describe('ChplLoadingTable', () => {
       });
     });
 
+    it('draws button and checkbox columns as rectangles and two-line columns as 2 text shapes', () => {
+      const { container } = render(<ChplLoadingTable headers={headers} cellVariants={['button', 'twoLines', 'checkbox']} rows={2} showControls={false} />);
+      bodyRows(container).forEach((row) => {
+        const cells = row.querySelectorAll('td');
+        expect(cells[0].querySelector('.MuiSkeleton-rectangular')).toHaveStyle({ width: '150px' });
+        expect(cells[1].querySelectorAll('.MuiSkeleton-text')).toHaveLength(2);
+        expect(cells[2].querySelector('.MuiSkeleton-rectangular')).toHaveStyle({ width: '18px' });
+      });
+    });
+
     it('has no frame when it sits inside another card', () => {
       const { container } = render(<ChplLoadingTable headers={headers} framed={false} showControls={false} />);
       expect(container.querySelector('.MuiPaper-root')).toBeNull();
