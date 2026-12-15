@@ -183,4 +183,14 @@ describe('the skeleton of a confirm step', () => {
     expect(screen.getByText('Create A Version')).toBeInTheDocument();
     expect(screen.getByText('Existing Versions')).toBeInTheDocument();
   });
+
+  it('draws the disabled select without a console error', () => {
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      render(<ChplConfirmStepLoading entity="developer" />);
+      expect(consoleError).not.toHaveBeenCalled();
+    } finally {
+      consoleError.mockRestore();
+    }
+  });
 });

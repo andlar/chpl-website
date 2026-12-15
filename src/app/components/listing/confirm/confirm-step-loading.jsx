@@ -7,6 +7,7 @@ import {
   CardHeader,
   Container,
   Divider,
+  MenuItem,
   Skeleton,
   Typography,
 } from '@mui/material';
@@ -151,7 +152,9 @@ function ChplConfirmStepLoading({
             value=""
             disabled
             sx={entity === 'developer' ? loadingStyles.selectSpacing : undefined}
-          />
+          >
+            <MenuItem value="" />
+          </ChplTextField>
           { entity === 'developer'
             && (
               <Button variant="contained" color="secondary" disabled>
