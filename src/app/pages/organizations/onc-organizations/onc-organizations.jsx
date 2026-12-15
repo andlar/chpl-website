@@ -27,13 +27,12 @@ import {
 } from 'api/acbs';
 import { useFetchAtls } from 'api/atls';
 import ChplOncOrganization from 'components/onc-organization/onc-organization';
+import { ChplOncOrganizationViewLoading } from 'components/onc-organization/onc-organization-view';
 import ChplUsers from 'components/user/users';
 import { ChplUsersViewLoading } from 'components/user/users-view';
 import {
-  ChplLoadingSection,
   ChplPageBody,
   ChplPageHeader,
-  ChplSkeletonCard,
   ChplSkeletonGate,
 } from 'components/util';
 import { eventTrack } from 'services/analytics.service';
@@ -71,55 +70,81 @@ const styles = {
 };
 
 const loadingStyles = {
-  // A menu Button: its 8px padding around a line of text
+  // A menu button's padding and layout, without the highlight the real menu
+  // gives its disabled (selected) item
   menuItem: {
     padding: '8px',
-  },
-  maintenance: {
-    padding: '16px',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '16px',
+    justifyContent: 'space-between',
+    pointerEvents: 'none',
   },
 };
 
-// ONC staff see the menu of organizations beside the maintenance card. Anyone
-// else usually has a single organization, which opens straight away: its card,
-// and for an ONC-ACB the card of its users
+// ONC staff see the menu of organizations, with shapes for the names, beside
+// the real maintenance card. Anyone else usually has a single organization,
+// which opens straight away: its card, and for an ONC-ACB the card of its users
 function ChplOncOrganizationsLoading({ orgType, showMenu }) {
   const label = orgType === 'acb' ? 'Loading ONC-ACBs' : 'Loading ONC-ATLs';
+  const status = (
+    <Box component="span" sx={utilStyles.visuallyHidden} role="status" aria-live="polite">{ label }</Box>
+  );
   if (!showMenu) {
     return (
-      <Box role="status" aria-live="polite">
-        <Box component="span" sx={utilStyles.visuallyHidden}>{ label }</Box>
-        <Box display="flex" flexDirection="column" gap="16px" aria-hidden="true">
-          <ChplLoadingSection announce={false} rows={5} />
+      <>
+        { status }
+        <Box display="flex" flexDirection="column" gap="16px">
+          <ChplOncOrganizationViewLoading />
           { orgType === 'acb'
             && <ChplUsersViewLoading announce={false} />}
         </Box>
-      </Box>
+      </>
     );
   }
   return (
-    <Box role="status" aria-live="polite">
-      <Box component="span" sx={utilStyles.visuallyHidden}>{ label }</Box>
-      <Box sx={styles.container} aria-hidden="true">
+    <>
+      { status }
+      <Box sx={styles.container}>
         <Box sx={styles.navigation}>
-          <ChplSkeletonCard>
+          <Card aria-hidden="true">
             {[...Array(6)].map((_org, idx) => (
-              // eslint-disable-next-line react/no-array-index-key
-              <Box key={idx} sx={loadingStyles.menuItem}>
+              <Button
+                // eslint-disable-next-line react/no-array-index-key
+                key={idx}
+                component="div"
+                role="presentation"
+                tabIndex={-1}
+                disabled
+                disableRipple
+                fullWidth
+                variant="text"
+                endIcon={<ArrowForwardIcon />}
+                sx={loadingStyles.menuItem}
+              >
                 <Skeleton variant="text" width="70%" height="24px" />
-              </Box>
+              </Button>
             ))}
-          </ChplSkeletonCard>
+          </Card>
         </Box>
-        <ChplSkeletonCard sx={loadingStyles.maintenance}>
-          <Skeleton variant="text" width="40%" height="24px" />
-          <Skeleton variant="rectangular" width="100px" height="36px" sx={{ borderRadius: '4px' }} />
-        </ChplSkeletonCard>
+        <Box display="flex" flexDirection="column" gap="16px">
+          <Card>
+            <CardContent>
+              <Typography>
+                ONC Organization maintenance
+              </Typography>
+            </CardContent>
+            <CardActions>
+              <Button
+                variant="contained"
+                color="primary"
+                disabled
+                endIcon={<AddIcon />}
+              >
+                Create
+              </Button>
+            </CardActions>
+          </Card>
+        </Box>
       </Box>
-    </Box>
+    </>
   );
 }
 
