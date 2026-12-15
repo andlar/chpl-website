@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 
 import ChplCompareUploadedAndSystemDevelopers from './compare-uploaded-and-system-developers';
 import ChplConfirmDeveloper from './confirm-developer';
@@ -143,7 +143,18 @@ describe('comparing the uploaded developer', () => {
   it('shows the skeleton while the uploaded developer loads', () => {
     useFetchUploadedDeveloper.mockReturnValue(query({ isLoading: true }));
     render(<ChplCompareUploadedAndSystemDevelopers listing={listing} dispatch={jest.fn()} />);
-    expect(screen.getByRole('status')).toHaveTextContent('Loading uploaded developer');
+    expect(screen.getByRole('status')).toHaveTextContent(/^Loading uploaded developer$/);
+  });
+
+  it('shows the real card, headers and field names in the skeleton, with the close button disabled', () => {
+    useFetchUploadedDeveloper.mockReturnValue(query({ isLoading: true }));
+    render(<ChplCompareUploadedAndSystemDevelopers listing={listing} dispatch={jest.fn()} />);
+    expect(screen.getByText('Compare Information')).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Existing Developer' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Uploaded Developer' })).toBeInTheDocument();
+    ['Developer Name', 'Website', 'Self-Developer', 'Line 1', 'Line 2', 'City', 'State', 'Zip', 'Country', 'Contact', 'Title', 'Email', 'Phone']
+      .forEach((label) => expect(screen.getByRole('cell', { name: label })).toBeInTheDocument());
+    expect(screen.getByRole('button', { name: 'Close the comparison' })).toBeDisabled();
   });
 
   it('shows the comparison once it arrives', () => {
@@ -151,6 +162,42 @@ describe('comparing the uploaded developer', () => {
     render(<ChplCompareUploadedAndSystemDevelopers listing={listing} dispatch={jest.fn()} />);
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(screen.getByText('Uploaded Name')).toBeInTheDocument();
+  });
+
+  it('shows each pair of values and highlights only the rows that differ', () => {
+    const system = {
+      name: 'Same Name',
+      website: 'https://existing.example',
+      selfDeveloper: true,
+      address: { line1: '1 Main St', city: 'Springfield' },
+      contact: { fullName: 'Contact Person', email: 'same@example.com' },
+    };
+    const uploaded = {
+      name: 'Same Name',
+      website: 'https://uploaded.example',
+      selfDeveloper: null,
+      address: { line1: '1 Main St', city: 'Shelbyville' },
+      contact: { fullName: 'Contact Person', email: 'same@example.com' },
+    };
+    useFetchUploadedDeveloper.mockReturnValue(query({ data: uploaded, isSuccess: true }));
+    render(<ChplCompareUploadedAndSystemDevelopers listing={{ id: 1, developer: system }} dispatch={jest.fn()} />);
+    const row = (label) => screen.getByRole('cell', { name: label }).closest('tr');
+    expect(row('Developer Name')).toHaveTextContent(/^Developer NameSame NameSame Name$/);
+    expect(row('Self-Developer')).toHaveTextContent(/^Self-DeveloperYes$/);
+    ['Developer Name', 'Line 1', 'Line 2', 'Contact', 'Email'].forEach((label) => {
+      expect(row(label)).not.toHaveStyle({ backgroundColor: '#e6ea0b20' });
+    });
+    ['Website', 'Self-Developer', 'City'].forEach((label) => {
+      expect(row(label)).toHaveStyle({ backgroundColor: '#e6ea0b20' });
+    });
+  });
+
+  it('closes the comparison from its close button', () => {
+    const dispatch = jest.fn();
+    useFetchUploadedDeveloper.mockReturnValue(query({ data: { name: 'Uploaded Name' }, isSuccess: true }));
+    render(<ChplCompareUploadedAndSystemDevelopers listing={listing} dispatch={dispatch} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Close the comparison' }));
+    expect(dispatch).toHaveBeenCalled();
   });
 });
 
