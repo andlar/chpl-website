@@ -85,6 +85,7 @@ describe('unsubscribing from everything', () => {
     useDeleteSubscriber.mockReturnValue({ mutate: jest.fn() });
     render(<ChplUnsubscribeAll hash="hash" />);
     expect(screen.getByRole('status')).toHaveTextContent('Unsubscribing');
+    expect(screen.getByRole('heading', { name: 'Unsubscribe' })).toBeInTheDocument();
   });
 
   it('shows the result once the request answers', () => {

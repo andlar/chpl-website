@@ -5,7 +5,7 @@ import {
   Skeleton,
   Typography,
 } from '@mui/material';
-import { string } from 'prop-types';
+import { node, string } from 'prop-types';
 
 import { useDeleteSubscriber } from 'api/subscriptions';
 import { ChplSkeletonGate } from 'components/util';
@@ -19,23 +19,29 @@ const styles = {
   },
 };
 
-// Same layout as ChplUnsubscribeAll: its heading and the result message. There
-// is no card on that page, so there is no ChplSkeletonCard here either
-const loadingStyles = {
-  content: {
-    display: 'grid',
-    gap: '8px',
-    gridTemplateColumns: '1fr',
-  },
+function ChplUnsubscribeAllFrame({ children }) {
+  return (
+    <Container sx={styles.content}>
+      <Typography variant="h1">
+        Unsubscribe
+      </Typography>
+      { children }
+    </Container>
+  );
+}
+
+ChplUnsubscribeAllFrame.propTypes = {
+  children: node.isRequired,
 };
 
 function ChplUnsubscribeAllLoading() {
   return (
-    <Container sx={loadingStyles.content} role="status" aria-live="polite">
-      <Box component="span" sx={utilStyles.visuallyHidden}>Unsubscribing</Box>
-      <Skeleton variant="text" width="30%" height="56px" aria-hidden="true" />
-      <Skeleton variant="text" width="60%" height="24px" aria-hidden="true" />
-    </Container>
+    <>
+      <Box component="span" role="status" sx={utilStyles.visuallyHidden}>Unsubscribing</Box>
+      <ChplUnsubscribeAllFrame>
+        <Skeleton variant="text" width="60%" height="24px" aria-hidden="true" />
+      </ChplUnsubscribeAllFrame>
+    </>
   );
 }
 
@@ -58,14 +64,11 @@ function ChplUnsubscribeAll(props) {
   }, []);
 
   const renderUnsubscribe = () => (
-    <Container sx={styles.content}>
-      <Typography variant="h1">
-        Unsubscribe
-      </Typography>
+    <ChplUnsubscribeAllFrame>
       <Typography>
         { message }
       </Typography>
-    </Container>
+    </ChplUnsubscribeAllFrame>
   );
 
   return (
