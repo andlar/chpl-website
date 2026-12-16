@@ -123,7 +123,7 @@ The mode applies to every skeleton on the page at once, so a gate around a whole
 | Landing page | `ChplLandingPageLoading` in `landing-page.jsx`, the whole page as solid blocks until the announcements arrive |
 | Developers list | `ChplLoadingCards fieldGroups={[3]} actions={0}` |
 | Developer | `developer-loading.jsx` |
-| Listing | `listing-loading.jsx` |
+| Listing | `listing-loading.jsx`. In an expanded criterion, the Code Sets value has `ChplCodeSetIndicatorLoading` in `code-set-indicator.jsx` while the code sets load, for anyone but ROLE_ADMIN, ROLE_ONC and ROLE_ACB, whose list of code sets comes from the listing and shows at once |
 | Compare | `ChplCompareLoading` in `compare.jsx`: the real header (its product count from the URL), card and fixed row labels, with one column per product in the URL |
 | Charts | `ChplChartsMenuLoading` and `ChplChartsTilesLoading` in `charts.jsx`, for the report menu and tiles; an open report is a `ChplPowerBiReport` |
 | CHPL Overview | `ChplOverviewAnnouncementsLoading` and a `ChplLoadingTable` in `overview.jsx`, for the announcements and the ONC-ACB and ONC-ATL table |
