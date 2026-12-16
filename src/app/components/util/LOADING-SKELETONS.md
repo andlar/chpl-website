@@ -153,5 +153,6 @@ The mode applies to every skeleton on the page at once, so a gate around a whole
 | Compliance Dashboard | a skeleton card in each real report card while the report list loads, then each report's `ChplPowerBiReport` |
 | Listing edit, and its surveillance, requirement and non-conformity edits | form-shaped skeletons in each component |
 | Join developers | `ChplJoinDevelopersLoading` in `developer-join.jsx` |
+| URL Checker | `ChplUrlCheckerLoading` in `url-checker-page.jsx`, for the results only, from Validate until the check answers: the real Results heading and cards with their labels, and shapes for the values, as for a check that passes. ROLE_ADMIN and ROLE_ONC also see the Assertions cards, as they do on the loaded page |
 
 Login, registration, download, forgot password and not-found don't wait on data, so they have no skeleton. Neither do Upload, CMS, Surveillance Activity Reporting, the System Maintenance home card or the compare widget, which reads its products from local storage.
