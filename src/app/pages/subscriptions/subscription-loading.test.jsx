@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 
+import ChplConfirmSubscription from './confirm-subscription';
 import ChplManageSubscription from './manage-subscription';
 import ChplUnsubscribeAll from './unsubscribe-all';
 
@@ -8,16 +9,20 @@ import {
   useDeleteObjectSubscription,
   useDeleteSubscriber,
   useDeleteSubscription,
+  useFetchRoles,
   useFetchSubscriber,
   useFetchSubscriptions,
+  usePutSubscriber,
 } from 'api/subscriptions';
 
 jest.mock('api/subscriptions', () => ({
   useDeleteObjectSubscription: jest.fn(),
   useDeleteSubscriber: jest.fn(),
   useDeleteSubscription: jest.fn(),
+  useFetchRoles: jest.fn(),
   useFetchSubscriber: jest.fn(),
   useFetchSubscriptions: jest.fn(),
+  usePutSubscriber: jest.fn(),
 }));
 
 jest.mock('notistack', () => ({
@@ -33,6 +38,9 @@ const query = (state) => ({
   isSuccess: false,
   ...state,
 });
+
+const intro = /^To complete the subscription process/;
+const roleLabel = /I'm interested because I'm a\.\.\./;
 
 const subscriber = { id: 'hash', email: 'user@example.com', role: { name: 'Developer' } };
 
@@ -79,5 +87,33 @@ describe('unsubscribing from everything', () => {
     render(<ChplUnsubscribeAll hash="hash" />);
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(screen.getByText('You have been unsubscribed from all CHPL notifications')).toBeInTheDocument();
+  });
+});
+
+describe('confirming a subscription', () => {
+  beforeEach(() => {
+    usePutSubscriber.mockReturnValue({ mutate: jest.fn() });
+  });
+
+  it('shows the real header, intro, role field and a disabled Confirm button while the roles load', () => {
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    useFetchRoles.mockReturnValue(query({ isLoading: true }));
+    render(<ChplConfirmSubscription hash="hash" />);
+    expect(screen.getByRole('status')).toHaveTextContent('Loading subscription options');
+    expect(screen.getByRole('heading', { name: 'Confirm Your Subscription' })).toBeInTheDocument();
+    expect(screen.getByText(intro)).toBeInTheDocument();
+    expect(screen.getByLabelText(roleLabel)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Confirm' })).toBeDisabled();
+    expect(errorSpy).not.toHaveBeenCalled();
+    errorSpy.mockRestore();
+  });
+
+  it('shows the page, without the loading status, once the roles arrive', () => {
+    useFetchRoles.mockReturnValue(query({ data: [{ id: 1, name: 'Developer', sortOrder: 1 }], isSuccess: true }));
+    render(<ChplConfirmSubscription hash="hash" />);
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Confirm Your Subscription' })).toBeInTheDocument();
+    expect(screen.getByText(intro)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Confirm' })).toBeDisabled();
   });
 });
