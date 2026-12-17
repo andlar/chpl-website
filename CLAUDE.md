@@ -227,8 +227,7 @@ Every test case document opens with this table, before any other content. It has
 | Repository | chpl-website |
 | Change type | Disable change request save while the edit form has errors |
 | TC Written by | Claude (AI draft) / |
-| TC Reviewed by (1) | |
-| TC Reviewed by (2) | |
+| TC Reviewed by | |
 | AQA Developer | |
 | Feature Developer | Full Name |
 | TC Executed by | |
