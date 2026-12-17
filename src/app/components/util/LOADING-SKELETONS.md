@@ -150,7 +150,7 @@ The mode applies to every skeleton on the page at once, so a gate around a whole
 | Quarterly surveillance report, view and edit | `ChplQuarterListingsLoading` in `quarter-listings-loading.jsx`, inside the real "Listings with relevant surveillance" card, until the listings arrive; the surveillance data form has `ChplQuarterEditListingSurveillanceDataLoading` in `quarter-edit-listing-surveillance-data.jsx`: the real k1 switch (disabled, set to its value) and shapes for the fields |
 | Confirm Listings | `ChplConfirmListingsLoading` in `confirm-listings.jsx` |
 | Confirm a listing | `ChplConfirmLoading` in `confirm.jsx`; each step has `ChplConfirmStepLoading` in `components/listing/confirm/confirm-step-loading.jsx` |
-| Scheduled Reports | `ChplReportsLoading` in `reports.jsx`, both cards together, with their real headers and report-shaped results |
+| Scheduled Reports | `ChplReportsLoading` in `reports.jsx`, both cards together, with their real headers and report-shaped results. Each card is a `ChplSystemMaintenanceCardLoading` without an icon, holding `ChplSystemMaintenanceResults` with `actionsBeside`, since the report cards keep their actions beside the details |
 | Compliance Dashboard | a skeleton card in each real report card while the report list loads, then each report's `ChplPowerBiReport` |
 | Listing edit, and its surveillance, requirement and non-conformity edits | form-shaped skeletons in each component |
 | Join developers | `ChplJoinDevelopersLoading` in `developer-join.jsx` |

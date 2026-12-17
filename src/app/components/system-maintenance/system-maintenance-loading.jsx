@@ -86,6 +86,14 @@ const loadingStyles = {
     alignItems: 'stretch',
     flexDirection: 'column',
   },
+  // A ChplSearchResultCard without actionsBelow: its actions sit beside the
+  // details from lg
+  resultCardBeside: {
+    [theme.breakpoints.up('lg')]: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+    },
+  },
   resultBody: {
     display: 'flex',
     flexDirection: 'column',
@@ -121,6 +129,21 @@ const loadingStyles = {
     borderTop: `1px solid ${palette.skeletonBorder}`,
     paddingTop: theme.spacing(1.5),
   },
+  // The real card stretches its actions across the card below lg, which
+  // centres an icon button, and borders them only from 800px
+  actionsBeside: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    gap: theme.spacing(1.5),
+    '@media (min-width: 800px) and (max-width: 1199.95px)': {
+      borderTop: `1px solid ${palette.skeletonBorder}`,
+      paddingTop: theme.spacing(1.5),
+    },
+    [theme.breakpoints.up('lg')]: {
+      alignItems: 'flex-end',
+    },
+  },
 };
 
 const defaultField = { flex: '1 1 200px', lines: 1 };
@@ -144,11 +167,13 @@ const renderField = (field, key) => (
 // The results half of a System Maintenance card: the header with its result
 // count and controls (sort, history, Add), then a list of result cards.
 // `actionVariant` is the shape of each card's buttons: a small labelled button,
-// or a round icon button. Exported for cards that hold more than one list,
-// such as System Jobs.
+// or a round icon button. `actionsBeside` is for cards that don't pass
+// `actionsBelow`, such as Scheduled Reports. Exported for cards that hold more
+// than one list, such as System Jobs.
 function ChplSystemMaintenanceResults({
   actionVariant = 'button',
   actions = 0,
+  actionsBeside = false,
   cards = 5,
   controls = 1,
   fieldGroups = [],
@@ -170,7 +195,7 @@ function ChplSystemMaintenanceResults({
       <Box>
         {[...Array(cards)].map((_card, cardIdx) => (
           // eslint-disable-next-line react/no-array-index-key
-          <Box key={cardIdx} sx={loadingStyles.resultCard}>
+          <Box key={cardIdx} sx={[loadingStyles.resultCard, actionsBeside && loadingStyles.resultCardBeside]}>
             <Box sx={loadingStyles.resultBody}>
               <Box sx={loadingStyles.primaryRow}>
                 <Box sx={[loadingStyles.field, { flex: '1.75 1 320px' }]}>
@@ -187,7 +212,7 @@ function ChplSystemMaintenanceResults({
             </Box>
             { actions > 0
               && (
-                <Box sx={loadingStyles.actions}>
+                <Box sx={actionsBeside ? loadingStyles.actionsBeside : loadingStyles.actions}>
                   {[...Array(actions)].map((_action, idx) => (actionVariant === 'icon'
                     // eslint-disable-next-line react/no-array-index-key
                     ? <Skeleton key={idx} variant="circular" width="48px" height="48px" />
@@ -203,7 +228,8 @@ function ChplSystemMaintenanceResults({
 }
 
 // A System Maintenance card with its real header, the page's fixed title and
-// icon, and shapes for its contents. Exported for the cards inside System Jobs.
+// icon, and shapes for its contents. Exported for the cards inside System Jobs
+// and Scheduled Reports, whose cards have no icon.
 function ChplSystemMaintenanceCardLoading({ children, icon: Icon, title }) {
   return (
     <Card sx={cardSx}>
@@ -212,7 +238,7 @@ function ChplSystemMaintenanceCardLoading({ children, icon: Icon, title }) {
         title={(
           <>
             { title }
-            <Icon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
+            { Icon && <Icon style={{ verticalAlign: 'middle', marginLeft: '8px' }} /> }
           </>
         )}
       />
@@ -225,7 +251,7 @@ function ChplSystemMaintenanceCardLoading({ children, icon: Icon, title }) {
 
 ChplSystemMaintenanceCardLoading.propTypes = {
   children: node.isRequired,
-  icon: elementType.isRequired,
+  icon: elementType,
   title: string.isRequired,
 };
 
@@ -313,6 +339,7 @@ ChplSystemMaintenanceLoading.propTypes = {
 ChplSystemMaintenanceResults.propTypes = {
   actionVariant: oneOf(['button', 'icon']),
   actions: number,
+  actionsBeside: bool,
   cards: number,
   controls: number,
   fieldGroups: fieldGroupsType,
