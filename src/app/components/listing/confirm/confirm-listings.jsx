@@ -301,6 +301,7 @@ function ChplConfirmListings({ onProcess }) {
                   <ChplActionBarMessages
                     errors={errors}
                     warnings={warnings}
+                    onClose={() => { setErrors([]); setWarnings([]); }}
                   />
                 </>
               )}

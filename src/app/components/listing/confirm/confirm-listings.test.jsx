@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 
 import ChplConfirmListings from './confirm-listings';
 
@@ -62,5 +62,22 @@ describe('the View Products in the process of upload page', () => {
     });
 
     expect(screen.getAllByRole('button', { name: /See messages/ })).toHaveLength(1);
+  });
+
+  it('opens the messages drawer from "See messages", leaves no badges once it is closed, and opens it again on the next click', () => {
+    const { container } = renderPage({
+      1: loaded({ id: 1, errorMessages: ['Error one', 'Error two'], warningMessages: [] }),
+      2: loaded({ id: 2, errorMessages: [], warningMessages: [] }),
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /See messages/ }));
+    expect(screen.getByText('Error one')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close widget' }));
+    expect(screen.queryByText('Error one')).not.toBeInTheDocument();
+    expect(container.querySelector('#action-bar-messages-toggle-errors')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: /See messages/ }));
+    expect(screen.getByText('Error one')).toBeInTheDocument();
   });
 });
