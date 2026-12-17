@@ -150,7 +150,7 @@ function ChplSbulsView({ developer, dispatch }) {
 
   return (
     <ChplSkeletonGate
-      isLoading={isError || isLoading}
+      isLoading={isLoading}
       skeleton={<ChplSbulsViewLoading canSubmit={canSubmit} />}
     >
       { () => (
@@ -159,6 +159,12 @@ function ChplSbulsView({ developer, dispatch }) {
           <CardContent sx={styles.content}>
             <>
               <ChplSbulsIntro />
+              { isError
+                && (
+                  <Typography>
+                    Service Base URL List information is not currently available, please check back later
+                  </Typography>
+                )}
               { sbuls.length > 0
                 && (
                   <Card>

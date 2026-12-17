@@ -73,4 +73,20 @@ describe('the Service Base URL List skeleton', () => {
     expect(screen.getByRole('link', { name: /API Maintenance of Certification/ })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Submit Service Base URL List change' })).toBeEnabled();
   });
+
+  it('shows the real panel with an error line, not the skeleton, when the list fails to load', () => {
+    useFetchSbuls.mockReturnValue({ data: undefined, isError: true, isLoading: false });
+    render(
+      <UserContext.Provider value={{ hasAnyRole: (roles) => roles.includes('chpl-developer'), hasAuthorityOn: () => true }}>
+        <FlagContext.Provider value={{ sbulChangeRequestIsOn: true }}>
+          <ChplSbulsView developer={developer} dispatch={() => {}} />
+        </FlagContext.Provider>
+      </UserContext.Provider>,
+    );
+
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.getByText('Service Base URL List information is not currently available, please check back later')).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Submit Service Base URL List change' })).toBeEnabled();
+  });
 });
