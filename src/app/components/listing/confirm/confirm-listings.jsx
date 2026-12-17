@@ -269,12 +269,11 @@ function ChplConfirmListings({ onProcess }) {
                               <TableCell sx={styles.linkWrap}>{getDisplayDateFormat(listing.certificationDate)}</TableCell>
                               <TableCell>
                                 { listing.displayStatus }
-                                { listing.status !== 'UPLOAD_FAILURE' && (listing.errors?.length !== 0 || listing.warnings?.length !== 0)
+                                { listing.status !== 'UPLOAD_FAILURE' && (listing.errors?.length > 0 || listing.warnings?.length > 0)
                                   && (
                                     <div>
                                       <Button
                                         onClick={() => { setErrors(listing.errors); setWarnings(listing.warnings); }}
-                                        disabled={!(listing.errors?.length !== 0 || listing.warnings?.length !== 0)}
                                         variant="text"
                                         color="primary"
                                         sx={styles.messageButton}

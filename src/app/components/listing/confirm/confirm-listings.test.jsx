@@ -1,0 +1,66 @@
+import React from 'react';
+import { render, screen } from '@testing-library/react';
+
+import ChplConfirmListings from './confirm-listings';
+
+import { useFetchPendingListing, useFetchPendingListings, useRejectPendingListing } from 'api/pending-listings';
+
+jest.mock('api/pending-listings', () => ({
+  useFetchPendingListing: jest.fn(),
+  useFetchPendingListings: jest.fn(),
+  useRejectPendingListing: jest.fn(),
+}));
+jest.mock('notistack', () => ({
+  useSnackbar: () => ({ enqueueSnackbar: jest.fn() }),
+}));
+
+const listingWithErrors = {
+  id: 1,
+  chplProductNumber: '15.04.04.1111.AAAA.01.00.1.240101',
+  developer: 'Developer A',
+  product: 'Product A',
+  version: '1',
+  certificationDate: 1704067200000,
+  status: 'UPLOAD_SUCCESS',
+  errorCount: 2,
+  warningCount: 0,
+};
+const listingWithoutMessages = {
+  ...listingWithErrors,
+  id: 2,
+  chplProductNumber: '15.04.04.2222.BBBB.01.00.1.240101',
+  developer: 'Developer B',
+  errorCount: 0,
+};
+const queue = [listingWithErrors, listingWithoutMessages];
+
+// react-query keeps each result's reference stable between renders, and the
+// page's effects depend on that, so each id gets one result object
+const loaded = (data) => ({ data, isError: false });
+const notYetLoaded = loaded(undefined);
+const noListing = loaded({});
+
+const renderPage = (detailsById) => {
+  useFetchPendingListings.mockReturnValue({ data: queue, isLoading: false });
+  useFetchPendingListing.mockImplementation(({ id }) => (id ? detailsById[id] : noListing));
+  useRejectPendingListing.mockReturnValue({ mutate: jest.fn() });
+  return render(<ChplConfirmListings onProcess={() => {}} />);
+};
+
+describe('the View Products in the process of upload page', () => {
+  it('shows no "See messages" button before a listing\'s messages have loaded', () => {
+    renderPage({ 1: notYetLoaded, 2: notYetLoaded });
+
+    expect(screen.getByText('Developer A')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /See messages/ })).not.toBeInTheDocument();
+  });
+
+  it('shows "See messages" only for the listings whose loaded messages include an error or warning', () => {
+    renderPage({
+      1: loaded({ id: 1, errorMessages: ['Error one', 'Error two'], warningMessages: [] }),
+      2: loaded({ id: 2, errorMessages: [], warningMessages: [] }),
+    });
+
+    expect(screen.getAllByRole('button', { name: /See messages/ })).toHaveLength(1);
+  });
+});
