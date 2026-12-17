@@ -77,18 +77,23 @@ function ChplCodeSetIndicator({ criterion }) {
 
   return (
     <ChplSkeletonGate
-      isLoading={isLoading || isError}
+      isLoading={isLoading}
       skeleton={<ChplCodeSetIndicatorLoading />}
     >
-      <Box sx={styles.value}>
-        <Typography>
-          { endDay ? 'Update Required' : 'Current' }
-        </Typography>
-        <ChplUpdateIndicator
-          endDay={endDay}
-          additionalInformation="Contact the developer for more information."
-        />
-      </Box>
+      { isError
+        ? (
+          <Typography>Not currently available</Typography>
+        ) : (
+          <Box sx={styles.value}>
+            <Typography>
+              { endDay ? 'Update Required' : 'Current' }
+            </Typography>
+            <ChplUpdateIndicator
+              endDay={endDay}
+              additionalInformation="Contact the developer for more information."
+            />
+          </Box>
+        )}
     </ChplSkeletonGate>
   );
 }

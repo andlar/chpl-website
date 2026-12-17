@@ -58,4 +58,13 @@ describe('the code set indicator', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(screen.getByText('Current')).toBeInTheDocument();
   });
+
+  it('tells everyone else the status is not available, rather than loading forever, when the code sets fail to load', () => {
+    useFetchCodeSets.mockReturnValue({ data: undefined, isError: true, isLoading: false });
+    renderAs([]);
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.getByText('Not currently available')).toBeInTheDocument();
+    expect(screen.queryByText('Current')).not.toBeInTheDocument();
+    expect(screen.queryByText('Update Required')).not.toBeInTheDocument();
+  });
 });
