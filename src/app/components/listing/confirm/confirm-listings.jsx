@@ -6,6 +6,7 @@ import {
   Checkbox,
   Chip,
   Paper,
+  Skeleton,
   Table,
   TableBody,
   TableCell,
@@ -91,6 +92,11 @@ function ChplConfirmListingsLoading() {
   );
 }
 
+// The queue's errorCount and warningCount were stored when the upload was
+// validated, and the listing's details validate it again, so the counts come
+// from the loaded messages, counted as the messages drawer counts them
+const countMessages = (messages) => new Set(messages).size;
+
 const getStatus = (listing) => {
   if (listing.status === 'UPLOAD_PROCESSING') {
     return <CircularProgress />;
@@ -103,11 +109,27 @@ const getStatus = (listing) => {
       />
     );
   }
+  if (listing.messagesUnavailable) {
+    return 'Messages not available';
+  }
+  if (listing.errors === undefined) {
+    return (
+      <>
+        <Box component="span" sx={styles.visuallyHidden}>Loading error and warning counts</Box>
+        <Box aria-hidden="true">
+          <Skeleton variant="text" width="70px" height="24px" />
+          <Skeleton variant="text" width="80px" height="24px" />
+        </Box>
+      </>
+    );
+  }
+  const errorCount = countMessages(listing.errors);
+  const warningCount = countMessages(listing.warnings);
   return (
     <>
-      {`${listing.errorCount} error${listing.errorCount !== 1 ? 's' : ''}`}
+      {`${errorCount} error${errorCount !== 1 ? 's' : ''}`}
       <br />
-      {`${listing.warningCount} warning${listing.warningCount !== 1 ? 's' : ''}`}
+      {`${warningCount} warning${warningCount !== 1 ? 's' : ''}`}
     </>
   );
 };
@@ -161,11 +183,7 @@ function ChplConfirmListings({ onProcess }) {
 
   useEffect(() => {
     if (!modernData) { return; }
-    const updated = modernData
-      .map((listing) => ({
-        ...listing,
-        displayStatus: getStatus(listing),
-      }))
+    const updated = [...modernData]
       .sort((a, b) => (a.chplProductNumber < b.chplProductNumber ? -1 : 1));
     setListings(updated);
     const nextListing = updated.find((l) => l.errors === undefined && l.status !== 'UPLOAD_PROCESSING')?.id;
@@ -281,8 +299,7 @@ function ChplConfirmListings({ onProcess }) {
                               <TableCell sx={styles.linkWrap}>{listing.version}</TableCell>
                               <TableCell sx={styles.linkWrap}>{getDisplayDateFormat(listing.certificationDate)}</TableCell>
                               <TableCell>
-                                { listing.displayStatus }
-                                { listing.messagesUnavailable && <div>Messages not available</div> }
+                                { getStatus(listing) }
                                 { listing.status !== 'UPLOAD_FAILURE' && (listing.errors?.length > 0 || listing.warnings?.length > 0)
                                   && (
                                     <div>

@@ -22,7 +22,8 @@ const listingWithErrors = {
   version: '1',
   certificationDate: 1704067200000,
   status: 'UPLOAD_SUCCESS',
-  errorCount: 2,
+  // stored when the upload was validated, so it can differ from the messages the details load
+  errorCount: 5,
   warningCount: 0,
 };
 const listingWithoutMessages = {
@@ -89,7 +90,27 @@ describe('the View Products in the process of upload page', () => {
     });
 
     expect(screen.getByText('Messages not available')).toBeInTheDocument();
+    expect(screen.queryByText(/5 errors/)).not.toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /See messages/ })).toHaveLength(1);
+  });
+
+  it('draws a skeleton in place of the counts until a listing\'s messages load', () => {
+    renderPage({ 1: notYetLoaded, 2: notYetLoaded });
+
+    expect(screen.getAllByText('Loading error and warning counts')).toHaveLength(2);
+    expect(screen.queryByText(/\d+ errors?/)).not.toBeInTheDocument();
+  });
+
+  it('counts the different errors and warnings in the loaded messages, not the queue\'s stored counts', () => {
+    renderPage({
+      1: loaded({ id: 1, errorMessages: ['Error one', 'Error two', 'Error two'], warningMessages: ['A warning'] }),
+      2: loaded({ id: 2, errorMessages: [], warningMessages: [] }),
+    });
+
+    expect(screen.queryByText('Loading error and warning counts')).not.toBeInTheDocument();
+    expect(screen.getByText(/2 errors/)).toHaveTextContent('2 errors1 warning');
+    expect(screen.getByText(/0 errors/)).toHaveTextContent('0 errors0 warnings');
+    expect(screen.queryByText(/5 errors/)).not.toBeInTheDocument();
   });
 
   it('says nothing about unavailable messages when every listing\'s details load', () => {
