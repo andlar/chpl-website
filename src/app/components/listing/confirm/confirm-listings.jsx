@@ -122,7 +122,7 @@ function ChplConfirmListings({ onProcess }) {
   const [orderBy, setOrderBy] = useState('chplProductNumber');
   const [warnings, setWarnings] = useState([]);
   const { data: modernData, isLoading } = useFetchPendingListings();
-  const { data: processingListing } = useFetchPendingListing({ id: listingIdToLoad });
+  const { data: processingListing, isError: processingFailed } = useFetchPendingListing({ id: listingIdToLoad });
   const { mutate: rejectListing } = useRejectPendingListing();
 
   useEffect(() => {
@@ -145,6 +145,19 @@ function ChplConfirmListings({ onProcess }) {
     }
     setListingIdToLoad(nextListing);
   }, [processingListing]);
+
+  // The details request doesn't retry, so mark a listing whose details failed
+  // and move on, or every listing after it would wait forever
+  useEffect(() => {
+    if (!processingFailed || !listingIdToLoad) { return; }
+    const updatedListings = listings.map((listing) => (listing.id === listingIdToLoad
+      ? {
+        ...listing, errors: [], warnings: [], messagesUnavailable: true,
+      }
+      : listing));
+    setListings(updatedListings);
+    setListingIdToLoad(updatedListings.find((listing) => listing.errors === undefined && listing.status !== 'UPLOAD_PROCESSING')?.id);
+  }, [listings, processingFailed, listingIdToLoad]);
 
   useEffect(() => {
     if (!modernData) { return; }
@@ -269,6 +282,7 @@ function ChplConfirmListings({ onProcess }) {
                               <TableCell sx={styles.linkWrap}>{getDisplayDateFormat(listing.certificationDate)}</TableCell>
                               <TableCell>
                                 { listing.displayStatus }
+                                { listing.messagesUnavailable && <div>Messages not available</div> }
                                 { listing.status !== 'UPLOAD_FAILURE' && (listing.errors?.length > 0 || listing.warnings?.length > 0)
                                   && (
                                     <div>

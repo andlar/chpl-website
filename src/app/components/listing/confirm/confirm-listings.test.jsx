@@ -39,6 +39,7 @@ const queue = [listingWithErrors, listingWithoutMessages];
 const loaded = (data) => ({ data, isError: false });
 const notYetLoaded = loaded(undefined);
 const noListing = loaded({});
+const failed = { data: undefined, isError: true };
 
 const renderPage = (detailsById) => {
   useFetchPendingListings.mockReturnValue({ data: queue, isLoading: false });
@@ -79,5 +80,24 @@ describe('the View Products in the process of upload page', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /See messages/ }));
     expect(screen.getByText('Error one')).toBeInTheDocument();
+  });
+
+  it('says a listing\'s messages are not available when its details fail to load, and goes on to load the next listing', () => {
+    renderPage({
+      1: failed,
+      2: loaded({ id: 2, errorMessages: [], warningMessages: ['A warning'] }),
+    });
+
+    expect(screen.getByText('Messages not available')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /See messages/ })).toHaveLength(1);
+  });
+
+  it('says nothing about unavailable messages when every listing\'s details load', () => {
+    renderPage({
+      1: loaded({ id: 1, errorMessages: ['Error one'], warningMessages: [] }),
+      2: loaded({ id: 2, errorMessages: [], warningMessages: [] }),
+    });
+
+    expect(screen.queryByText('Messages not available')).not.toBeInTheDocument();
   });
 });
