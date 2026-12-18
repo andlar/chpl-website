@@ -20,6 +20,7 @@ function ChplAnnouncements() {
   const { mutate: put } = usePutAnnouncement();
   const { enqueueSnackbar } = useSnackbar();
   const [announcements, setAnnouncements] = useState([]);
+  const [isProcessing, setIsProcessing] = useState(false);
 
   useEffect(() => {
     if (isLoading || !isSuccess) {
@@ -28,9 +29,15 @@ function ChplAnnouncements() {
     setAnnouncements(data);
   }, [data, isLoading, isSuccess]);
 
-  const deleteAnnouncement = (request) => {
+  const deleteAnnouncement = (request, onSuccess) => {
+    setIsProcessing(true);
     remove(request, {
+      onSuccess: () => {
+        setIsProcessing(false);
+        onSuccess();
+      },
       onError: (error) => {
+        setIsProcessing(false);
         const message = error.response.data?.error
               || error.response.data?.errorMessages.join(' ');
         enqueueSnackbar(message, {
@@ -40,12 +47,18 @@ function ChplAnnouncements() {
     });
   };
 
-  const save = (request) => {
+  const save = (request, onSuccess) => {
     const mutate = request.id ? put : post;
+    setIsProcessing(true);
     mutate({
       ...request,
     }, {
+      onSuccess: () => {
+        setIsProcessing(false);
+        onSuccess();
+      },
       onError: (error) => {
+        setIsProcessing(false);
         const message = error.response.data?.error
               || error.response.data?.errorMessages.join(' ');
         enqueueSnackbar(message, {
@@ -55,13 +68,13 @@ function ChplAnnouncements() {
     });
   };
 
-  const handleDispatch = (action, payload) => {
+  const handleDispatch = (action, payload, onSuccess) => {
     switch (action) {
       case 'delete':
-        deleteAnnouncement(payload);
+        deleteAnnouncement(payload, onSuccess);
         break;
       case 'save':
-        save(payload);
+        save(payload, onSuccess);
         break;
         // no default
     }
@@ -81,6 +94,7 @@ function ChplAnnouncements() {
     <ChplAnnouncementsView
       announcements={announcements}
       dispatch={handleDispatch}
+      isProcessing={isProcessing}
     />
   );
 }
