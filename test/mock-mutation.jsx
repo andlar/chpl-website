@@ -4,7 +4,8 @@ import { act } from '@testing-library/react';
 
 // A stand-in for a react-query useMutation result. Like react-query v4, it
 // turns isLoading on one task after mutate() is called, so tests see the same
-// gap the real hook leaves. succeed() and fail() settle the latest request.
+// gap the real hook leaves. succeed() and fail() settle the latest request,
+// calling onSuccess or onError and then onSettled.
 //
 //   const put = mockMutation();
 //   usePutThing.mockImplementation(put.useMutation);
@@ -30,6 +31,7 @@ const mockMutation = () => {
     clearTimeout(pending);
     setIsLoading(false);
     options[callback]?.(value);
+    options.onSettled?.();
   });
 
   return {
