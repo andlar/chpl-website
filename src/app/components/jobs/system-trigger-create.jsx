@@ -1,8 +1,12 @@
 import React from 'react';
 import {
-  Card, CardContent, CardHeader, FormHelperText, Typography,
+  Card,
+  CardContent,
+  CardHeader,
+  FormHelperText,
+  Typography,
 } from '@mui/material';
-import { func } from 'prop-types';
+import { bool, func } from 'prop-types';
 import { useFormik } from 'formik';
 import * as yup from 'yup';
 import * as jsJoda from '@js-joda/core';
@@ -26,7 +30,7 @@ const validationSchema = yup.object({
 });
 
 function ChplSystemTriggerCreate(props) {
-  const { job, dispatch } = props;
+  const { dispatch, isProcessing = false, job } = props;
   let formik;
 
   const handleDispatch = (action) => {
@@ -54,12 +58,14 @@ function ChplSystemTriggerCreate(props) {
         runTime: formik.values.runTime,
       };
       dispatch({ action: 'save', payload });
+      formik.setSubmitting(false);
     },
     validationSchema,
   });
 
   useActionBar({
     isDisabled: !formik.isValid,
+    isProcessing: isProcessing || formik.isSubmitting,
   });
 
   return (
@@ -104,4 +110,5 @@ export default ChplSystemTriggerCreate;
 ChplSystemTriggerCreate.propTypes = {
   job: jobType.isRequired,
   dispatch: func.isRequired,
+  isProcessing: bool,
 };

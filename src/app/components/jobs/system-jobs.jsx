@@ -1,7 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
 import {
   Box,
-  Button,
   Card,
   CardContent,
   CardHeader,
@@ -80,10 +79,10 @@ function ChplJobs() {
   const deleteTrigger = useDeleteTrigger();
   const postOneTimeTrigger = usePostOneTimeTrigger();
   const { enqueueSnackbar } = useSnackbar();
+  const [isProcessing, setIsProcessing] = useState(false);
   const [job, setJob] = useState(undefined);
   const [jobTypes, setJobTypes] = useState([]);
   const [systemTriggers, setSystemTriggers] = useState([]);
-  let handleDispatch;
 
   useEffect(() => {
     if (jobTypeQuery.isLoading || !jobTypeQuery.isSuccess) { return; }
@@ -95,7 +94,7 @@ function ChplJobs() {
     setSystemTriggers(systemQuery.data);
   }, [systemQuery.data, systemQuery.isLoading, systemQuery.isSuccess]);
 
-  handleDispatch = ({ action, payload }) => {
+  const handleDispatch = ({ action, payload }) => {
     let apiAction;
     let message;
     let updated = { ...payload };
@@ -140,14 +139,17 @@ function ChplJobs() {
         // no default
     }
     if (apiAction) {
+      setIsProcessing(true);
       apiAction(updated, {
         onSuccess: () => {
+          setIsProcessing(false);
           enqueueSnackbar(message, {
             variant: 'success',
           });
           setJob(undefined);
         },
         onError: (error) => {
+          setIsProcessing(false);
           const errorMessage = error.response.data?.error
                 || error.response.data?.errorMessages.join(' ');
           enqueueSnackbar(errorMessage, {
@@ -166,6 +168,7 @@ function ChplJobs() {
           <ChplJobEdit
             job={job}
             dispatch={handleDispatch}
+            isProcessing={isProcessing}
           />
         </CardContent>
       </Card>
