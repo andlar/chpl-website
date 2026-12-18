@@ -167,6 +167,7 @@ function ChplComplaintEdit({ complaint: initialComplaint, dispatch }) {
   const [criteria, setCriteria] = useState([]);
   const [criterionParagraph, setCriterionParagraph] = useState('170.315');
   const [criterionToAdd, setCriterionToAdd] = useState('');
+  const [isDeleting, setIsDeleting] = useState(false);
   const [listings, setListings] = useState([]);
   const [listingToAdd, setListingToAdd] = useState(null);
   const [listingValueToAdd, setListingValueToAdd] = useState('');
@@ -332,11 +333,14 @@ function ChplComplaintEdit({ complaint: initialComplaint, dispatch }) {
   };
 
   const deleteComplaint = (payload) => {
+    setIsDeleting(true);
+    updateActionBar({ errors: [] });
     remove(payload, {
       onSuccess: () => {
         handleAction('refresh');
       },
       onError: (error) => {
+        setIsDeleting(false);
         if (error.response.data?.error) {
           updateActionBar({ errors: [error.response.data.error] });
         } else {
@@ -403,6 +407,7 @@ function ChplComplaintEdit({ complaint: initialComplaint, dispatch }) {
         handleAction('refresh');
       },
       onError: (error) => {
+        formik.setSubmitting(false);
         if (error.response.data?.error) {
           updateActionBar({ errors: [error.response.data.error] });
         } else {
@@ -440,8 +445,11 @@ function ChplComplaintEdit({ complaint: initialComplaint, dispatch }) {
 
   const isLoading = certificationBodiesIsLoading || complainantTypesIsLoading || complaintTypesIsLoading;
 
+  // Formik keeps isSubmitting on from the Save click until onError clears it, or
+  // until validation fails, so a second click can't send the complaint twice
   updateActionBar = useActionBar({
     canDelete: !!complaint.id,
+    isProcessing: formik.isSubmitting || isDeleting,
   }, !isLoading);
 
   if (isLoading) {
