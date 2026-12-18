@@ -142,6 +142,7 @@ function ChplUsersView({
   const { mutate } = usePutUser();
   const [activeUser, setActiveUser] = useState(undefined);
   const [errors, setErrors] = useState([]);
+  const [isProcessing, setIsProcessing] = useState(false);
   const [users, setUsers] = useState([]);
 
   useEffect(() => {
@@ -198,8 +199,11 @@ function ChplUsersView({
         dispatch('invite', data);
         break;
       case 'save':
+        setErrors([]);
+        setIsProcessing(true);
         mutate(data, {
           onSuccess: () => {
+            setIsProcessing(false);
             setActiveUser(undefined);
             eventTrack({
               ...analytics,
@@ -208,10 +212,11 @@ function ChplUsersView({
             dispatch('refresh');
           },
           onError: (error) => {
-            if (error.data.error) {
-              setErrors([error.data.error]);
-            } else if (error.data?.errorMessages?.length > 0) {
-              setErrors(error.data.errorMessages);
+            setIsProcessing(false);
+            if (error.response?.data?.error) {
+              setErrors([error.response.data.error]);
+            } else if (error.response?.data?.errorMessages?.length > 0) {
+              setErrors(error.response.data.errorMessages);
             }
           },
         });
@@ -233,6 +238,7 @@ function ChplUsersView({
       user={userToEdit}
       errors={errors}
       dispatch={handleDispatch}
+      isProcessing={isProcessing}
       organizationId={organizationId}
     />
   );
