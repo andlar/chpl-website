@@ -67,9 +67,8 @@ const styles = {
 function ChplVersionMerge({ dispatch, product, version }) {
   const { analytics } = useAnalyticsContext();
   const { enqueueSnackbar } = useSnackbar();
-  const { mutate } = usePutVersion();
+  const { isLoading: isProcessing, mutate } = usePutVersion();
   const [mergingVersions, setMergingVersions] = useState([]);
-  const [isProcessing, setIsProcessing] = useState(false);
 
   const handleDispatch = (action, payload) => {
     switch (action) {
@@ -77,7 +76,6 @@ function ChplVersionMerge({ dispatch, product, version }) {
         dispatch('cancel');
         break;
       case 'save':
-        setIsProcessing(true);
         eventTrack({
           ...analytics,
           event: 'Merge Versions',
@@ -88,14 +86,12 @@ function ChplVersionMerge({ dispatch, product, version }) {
           newProductId: product.id,
         }, {
           onSuccess: () => {
-            setIsProcessing(false);
             enqueueSnackbar('The merge was successful', {
               variant: 'success',
             });
             dispatch('cancel');
           },
           onError: (error) => {
-            setIsProcessing(false);
             let body;
             if (error.data?.errorMessages) {
               body = error.data.errorMessages.join(', ');

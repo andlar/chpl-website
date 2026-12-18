@@ -67,10 +67,9 @@ const styles = {
 function ChplProductMerge({ dispatch, product }) {
   const { analytics } = useAnalyticsContext();
   const { enqueueSnackbar } = useSnackbar();
-  const { mutate } = usePutProduct();
+  const { isLoading: isProcessing, mutate } = usePutProduct();
   const { developer } = useContext(DeveloperContext);
   const [mergingProducts, setMergingProducts] = useState([]);
-  const [isProcessing, setIsProcessing] = useState(false);
 
   const handleDispatch = (action, payload) => {
     switch (action) {
@@ -78,7 +77,6 @@ function ChplProductMerge({ dispatch, product }) {
         dispatch('cancel');
         break;
       case 'save':
-        setIsProcessing(true);
         eventTrack({
           ...analytics,
           event: 'Merge Products',
@@ -89,14 +87,12 @@ function ChplProductMerge({ dispatch, product }) {
           newProductId: product.id,
         }, {
           onSuccess: () => {
-            setIsProcessing(false);
             enqueueSnackbar('The merge was successful', {
               variant: 'success',
             });
             dispatch('cancel');
           },
           onError: (error) => {
-            setIsProcessing(false);
             let body;
             if (error.data?.errorMessages) {
               body = error.data.errorMessages.join(', ');

@@ -68,10 +68,9 @@ const styles = {
 function ChplVersionSplit({ dispatch, version }) {
   const { analytics } = useAnalyticsContext();
   const { enqueueSnackbar } = useSnackbar();
-  const { mutate } = usePostVersionSplit();
+  const { isLoading: isProcessing, mutate } = usePostVersionSplit();
   const [listings, setListings] = useState([]);
   const [movingListings, setMovingListings] = useState([]);
-  const [isProcessing, setIsProcessing] = useState(false);
 
   useEffect(() => {
     setListings(version.listings);
@@ -83,7 +82,6 @@ function ChplVersionSplit({ dispatch, version }) {
         dispatch('cancel');
         break;
       case 'save':
-        setIsProcessing(true);
         eventTrack({
           ...analytics,
           event: 'Split Version',
@@ -96,14 +94,12 @@ function ChplVersionSplit({ dispatch, version }) {
           newListings: movingListings,
         }, {
           onSuccess: () => {
-            setIsProcessing(false);
             enqueueSnackbar('The split was successful', {
               variant: 'success',
             });
             dispatch('cancel');
           },
           onError: (error) => {
-            setIsProcessing(false);
             let body;
             if (error.data?.errorMessages) {
               body = error.data.errorMessages.join(', ');

@@ -68,10 +68,9 @@ const styles = {
 function ChplProductSplit({ dispatch, product }) {
   const { analytics } = useAnalyticsContext();
   const { enqueueSnackbar } = useSnackbar();
-  const { mutate } = usePostProductSplit();
+  const { isLoading: isProcessing, mutate } = usePostProductSplit();
   const [versions, setVersions] = useState([]);
   const [movingVersions, setMovingVersions] = useState([]);
-  const [isProcessing, setIsProcessing] = useState(false);
 
   useEffect(() => {
     setVersions(product.versions);
@@ -83,7 +82,6 @@ function ChplProductSplit({ dispatch, product }) {
         dispatch('cancel');
         break;
       case 'save':
-        setIsProcessing(true);
         eventTrack({
           ...analytics,
           event: 'Split Product',
@@ -96,14 +94,12 @@ function ChplProductSplit({ dispatch, product }) {
           oldProduct: product,
         }, {
           onSuccess: () => {
-            setIsProcessing(false);
             enqueueSnackbar('The split was successful', {
               variant: 'success',
             });
             dispatch('cancel');
           },
           onError: (error) => {
-            setIsProcessing(false);
             let body;
             if (error.data?.errorMessages) {
               body = error.data.errorMessages.join(', ');

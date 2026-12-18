@@ -69,10 +69,9 @@ function ChplDeveloperSplit({ dispatch }) {
   const { analytics } = useAnalyticsContext();
   const { developer } = useContext(DeveloperContext);
   const { enqueueSnackbar } = useSnackbar();
-  const { mutate } = usePostDeveloperSplit();
+  const { isLoading: isProcessing, mutate } = usePostDeveloperSplit();
   const [products, setProducts] = useState([]);
   const [movingProducts, setMovingProducts] = useState([]);
-  const [isProcessing, setIsProcessing] = useState(false);
 
   useEffect(() => {
     setProducts(developer.products);
@@ -84,7 +83,6 @@ function ChplDeveloperSplit({ dispatch }) {
         dispatch('cancel');
         break;
       case 'save':
-        setIsProcessing(true);
         eventTrack({
           ...analytics,
           event: 'Split Developer',
@@ -96,7 +94,6 @@ function ChplDeveloperSplit({ dispatch }) {
           newProducts: movingProducts,
         }, {
           onSuccess: (response) => {
-            setIsProcessing(false);
             let body;
             if (!response.status || response.status === 200 || (response.status !== null && typeof response.status === 'object')) {
               enqueueSnackbar(`Split submitted. Your action has been submitted and you'll get an email at ${response.data.job.jobDataMap.user.email} when it's done`, {
@@ -117,7 +114,6 @@ function ChplDeveloperSplit({ dispatch }) {
             }
           },
           onError: (error) => {
-            setIsProcessing(false);
             let body;
             if (error.data?.errorMessages) {
               body = error.data.errorMessages.join(', ');
