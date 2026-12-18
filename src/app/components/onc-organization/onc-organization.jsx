@@ -14,6 +14,7 @@ function ChplOncOrganization({
   orgType,
   isCreating = false,
 }) {
+  const [errors, setErrors] = useState([]);
   const [isEditing, setIsEditing] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const { mutate: postAcb } = usePostAcb();
@@ -37,6 +38,7 @@ function ChplOncOrganization({
         dispatch('edit', 'org');
         break;
       case 'save':
+        setErrors([]);
         setIsProcessing(true);
         mutate(payload, {
           onSuccess: () => {
@@ -45,7 +47,12 @@ function ChplOncOrganization({
             dispatch('edit', '');
           },
           onError: (error) => {
-            console.log({ error });
+            setIsProcessing(false);
+            if (error.response?.data?.error) {
+              setErrors([error.response.data.error]);
+            } else {
+              setErrors(error.response?.data?.errorMessages ?? ['An error occurred. Please check your input and try again']);
+            }
           },
         });
         break;
@@ -60,6 +67,7 @@ function ChplOncOrganization({
       <ChplOncOrganizationEdit
         organization={organization}
         dispatch={handleDispatch}
+        errors={errors}
         isProcessing={isProcessing}
       />
     );

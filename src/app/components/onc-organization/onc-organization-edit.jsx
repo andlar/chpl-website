@@ -8,7 +8,12 @@ import {
   Switch,
   Typography,
 } from '@mui/material';
-import { bool, func } from 'prop-types';
+import {
+  arrayOf,
+  bool,
+  func,
+  string,
+} from 'prop-types';
 import { useFormik } from 'formik';
 import * as yup from 'yup';
 
@@ -142,6 +147,7 @@ function ChplOncOrganizationEdit(props) {
   const {
     organization,
     dispatch,
+    errors = [],
     isProcessing,
   } = props;
   const { hasAnyRole } = useContext(UserContext);
@@ -174,6 +180,7 @@ function ChplOncOrganizationEdit(props) {
       },
     };
     dispatch('save', updatedOncOrganization);
+    formik.setSubmitting(false);
   };
 
   const handleDispatch = (action) => {
@@ -210,8 +217,9 @@ function ChplOncOrganizationEdit(props) {
   });
 
   useActionBar({
+    errors,
     isDisabled: isActionDisabled(),
-    isProcessing,
+    isProcessing: isProcessing || formik.isSubmitting,
   });
 
   /* eslint-disable object-curly-newline */
@@ -278,5 +286,6 @@ export default ChplOncOrganizationEdit;
 ChplOncOrganizationEdit.propTypes = {
   organization: acbPropType.isRequired,
   dispatch: func.isRequired,
+  errors: arrayOf(string),
   isProcessing: bool.isRequired,
 };
