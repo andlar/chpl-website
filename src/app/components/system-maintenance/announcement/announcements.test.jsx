@@ -9,6 +9,8 @@ import {
 } from '@testing-library/react';
 import { Provider } from 'react-redux';
 
+import mockMutation from '../../../../../test/mock-mutation';
+
 import ChplAnnouncements from './announcements';
 
 import {
@@ -46,6 +48,7 @@ const announcement = {
 const saveButton = () => document.getElementById('action-bar-save');
 const deleteButton = () => document.getElementById('action-bar-delete');
 const titleField = () => screen.queryByLabelText(/^Title/);
+const nextTasks = () => act(() => new Promise((resolve) => { setTimeout(resolve, 10); }));
 
 const renderAndEdit = async () => {
   render(
@@ -64,13 +67,13 @@ describe('editing an announcement', () => {
   let remove;
 
   beforeEach(() => {
-    put = jest.fn();
-    remove = jest.fn();
+    put = mockMutation();
+    remove = mockMutation();
     mockEnqueueSnackbar.mockClear();
     useFetchAnnouncements.mockReturnValue({ data: [announcement], isLoading: false, isSuccess: true });
-    usePutAnnouncement.mockReturnValue({ mutate: put });
-    usePostAnnouncement.mockReturnValue({ mutate: jest.fn() });
-    useDeleteAnnouncement.mockReturnValue({ mutate: remove });
+    usePutAnnouncement.mockImplementation(put.useMutation);
+    usePostAnnouncement.mockImplementation(mockMutation().useMutation);
+    useDeleteAnnouncement.mockImplementation(remove.useMutation);
   });
 
   it('sends the announcement once when Save is clicked twice, and keeps the form open while it saves', async () => {
@@ -78,7 +81,11 @@ describe('editing an announcement', () => {
     fireEvent.click(saveButton());
     fireEvent.click(saveButton());
 
-    await waitFor(() => expect(put).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(put.mutate).toHaveBeenCalledTimes(1));
+    expect(saveButton()).toBeDisabled();
+
+    await nextTasks();
+    expect(put.mutate).toHaveBeenCalledTimes(1);
     expect(saveButton()).toBeDisabled();
     expect(titleField()).toBeInTheDocument();
   });
@@ -87,9 +94,9 @@ describe('editing an announcement', () => {
     await renderAndEdit();
     fireEvent.change(titleField(), { target: { value: 'Changed title' } });
     fireEvent.click(saveButton());
-    await waitFor(() => expect(put).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(put.mutate).toHaveBeenCalledTimes(1));
 
-    act(() => put.mock.calls[0][1].onError({ response: { data: { error: 'Save failed' } } }));
+    put.fail({ response: { data: { error: 'Save failed' } } });
 
     expect(saveButton()).toBeEnabled();
     expect(titleField()).toHaveValue('Changed title');
@@ -99,9 +106,9 @@ describe('editing an announcement', () => {
   it('closes the form when the save succeeds', async () => {
     await renderAndEdit();
     fireEvent.click(saveButton());
-    await waitFor(() => expect(put).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(put.mutate).toHaveBeenCalledTimes(1));
 
-    act(() => put.mock.calls[0][1].onSuccess());
+    put.succeed();
 
     expect(titleField()).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
@@ -112,11 +119,12 @@ describe('editing an announcement', () => {
     fireEvent.click(deleteButton());
     fireEvent.click(screen.getByRole('button', { name: 'Yes' }));
 
-    expect(remove).toHaveBeenCalledTimes(1);
+    expect(remove.mutate).toHaveBeenCalledTimes(1);
+    await nextTasks();
     expect(saveButton()).toBeDisabled();
     expect(deleteButton()).toBeDisabled();
 
-    act(() => remove.mock.calls[0][1].onSuccess());
+    remove.succeed();
 
     expect(titleField()).not.toBeInTheDocument();
   });

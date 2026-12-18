@@ -15,12 +15,11 @@ import { UserContext } from 'shared/contexts';
 function ChplAnnouncements() {
   const { hasAnyRole } = useContext(UserContext);
   const { data, isLoading, isSuccess } = useFetchAnnouncements({ getFuture: hasAnyRole(['chpl-admin', 'chpl-onc']) });
-  const { mutate: remove } = useDeleteAnnouncement();
-  const { mutate: post } = usePostAnnouncement();
-  const { mutate: put } = usePutAnnouncement();
+  const deleteAnnouncementMutation = useDeleteAnnouncement();
+  const postAnnouncement = usePostAnnouncement();
+  const putAnnouncement = usePutAnnouncement();
   const { enqueueSnackbar } = useSnackbar();
   const [announcements, setAnnouncements] = useState([]);
-  const [isProcessing, setIsProcessing] = useState(false);
 
   useEffect(() => {
     if (isLoading || !isSuccess) {
@@ -30,14 +29,9 @@ function ChplAnnouncements() {
   }, [data, isLoading, isSuccess]);
 
   const deleteAnnouncement = (request, onSuccess) => {
-    setIsProcessing(true);
-    remove(request, {
-      onSuccess: () => {
-        setIsProcessing(false);
-        onSuccess();
-      },
+    deleteAnnouncementMutation.mutate(request, {
+      onSuccess,
       onError: (error) => {
-        setIsProcessing(false);
         const message = error.response.data?.error
               || error.response.data?.errorMessages.join(' ');
         enqueueSnackbar(message, {
@@ -48,17 +42,12 @@ function ChplAnnouncements() {
   };
 
   const save = (request, onSuccess) => {
-    const mutate = request.id ? put : post;
-    setIsProcessing(true);
+    const { mutate } = request.id ? putAnnouncement : postAnnouncement;
     mutate({
       ...request,
     }, {
-      onSuccess: () => {
-        setIsProcessing(false);
-        onSuccess();
-      },
+      onSuccess,
       onError: (error) => {
-        setIsProcessing(false);
         const message = error.response.data?.error
               || error.response.data?.errorMessages.join(' ');
         enqueueSnackbar(message, {
@@ -79,6 +68,8 @@ function ChplAnnouncements() {
         // no default
     }
   };
+
+  const isProcessing = postAnnouncement.isLoading || putAnnouncement.isLoading || deleteAnnouncementMutation.isLoading;
 
   if (isLoading) {
     return (

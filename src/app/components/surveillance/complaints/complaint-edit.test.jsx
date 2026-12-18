@@ -9,6 +9,8 @@ import {
 } from '@testing-library/react';
 import { Provider } from 'react-redux';
 
+import mockMutation from '../../../../../test/mock-mutation';
+
 import ChplComplaintEdit from './complaint-edit';
 
 import { useFetchAcbs } from 'api/acbs';
@@ -54,6 +56,7 @@ const complaint = {
 };
 
 const saveButton = () => document.getElementById('action-bar-save');
+const nextTasks = () => act(() => new Promise((resolve) => { setTimeout(resolve, 10); }));
 const deleteButton = () => document.getElementById('action-bar-delete');
 
 // Formik validates on mount and after the loaded types are set, so let that settle
@@ -73,11 +76,11 @@ describe('editing a complaint', () => {
   let remove;
 
   beforeEach(() => {
-    put = jest.fn();
-    remove = jest.fn();
-    usePutComplaint.mockReturnValue({ mutate: put });
-    usePostComplaint.mockReturnValue({ mutate: jest.fn() });
-    useDeleteComplaint.mockReturnValue({ mutate: remove });
+    put = mockMutation();
+    remove = mockMutation();
+    usePutComplaint.mockImplementation(put.useMutation);
+    usePostComplaint.mockImplementation(mockMutation().useMutation);
+    useDeleteComplaint.mockImplementation(remove.useMutation);
     useFetchAcbs.mockReturnValue(loaded({ acbs: [acb] }));
     useFetchComplainantTypes.mockReturnValue(loaded([complainantType]));
     useFetchComplaintTypes.mockReturnValue(loaded([complaintType]));
@@ -96,16 +99,20 @@ describe('editing a complaint', () => {
     fireEvent.click(saveButton());
     fireEvent.click(saveButton());
 
-    await waitFor(() => expect(put).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(put.mutate).toHaveBeenCalledTimes(1));
+    expect(saveButton()).toBeDisabled();
+
+    await nextTasks();
+    expect(put.mutate).toHaveBeenCalledTimes(1);
     expect(saveButton()).toBeDisabled();
   });
 
   it('enables Save again and shows the error when the save fails', async () => {
     await renderEdit();
     fireEvent.click(saveButton());
-    await waitFor(() => expect(put).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(put.mutate).toHaveBeenCalledTimes(1));
 
-    act(() => put.mock.calls[0][1].onError({ response: { data: { error: 'Save failed' } } }));
+    put.fail({ response: { data: { error: 'Save failed' } } });
 
     expect(saveButton()).toBeEnabled();
     expect(screen.getByText('Save failed')).toBeInTheDocument();
@@ -115,9 +122,9 @@ describe('editing a complaint', () => {
     const dispatch = jest.fn();
     await renderEdit(dispatch);
     fireEvent.click(saveButton());
-    await waitFor(() => expect(put).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(put.mutate).toHaveBeenCalledTimes(1));
 
-    act(() => put.mock.calls[0][1].onSuccess());
+    put.succeed();
 
     expect(dispatch).toHaveBeenCalledWith({ action: 'refresh', payload: undefined });
   });
@@ -127,11 +134,12 @@ describe('editing a complaint', () => {
     fireEvent.click(deleteButton());
     fireEvent.click(screen.getByRole('button', { name: 'Yes' }));
 
-    expect(remove).toHaveBeenCalledTimes(1);
+    expect(remove.mutate).toHaveBeenCalledTimes(1);
+    await nextTasks();
     expect(saveButton()).toBeDisabled();
     expect(deleteButton()).toBeDisabled();
 
-    act(() => remove.mock.calls[0][1].onError({ response: { data: { errorMessages: ['Delete failed'] } } }));
+    remove.fail({ response: { data: { errorMessages: ['Delete failed'] } } });
 
     expect(saveButton()).toBeEnabled();
     expect(deleteButton()).toBeEnabled();

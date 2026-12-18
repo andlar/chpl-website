@@ -17,7 +17,7 @@ import {
 import { useFormik } from 'formik';
 import * as yup from 'yup';
 
-import { ChplActionBar, useActionBar } from 'components/action-bar';
+import { ChplActionBar, useActionBar, waitForMutationState } from 'components/action-bar';
 import { ChplTextField } from 'components/util';
 import { UserContext } from 'shared/contexts';
 import { acb as acbPropType } from 'shared/prop-types';
@@ -180,7 +180,6 @@ function ChplOncOrganizationEdit(props) {
       },
     };
     dispatch('save', updatedOncOrganization);
-    formik.setSubmitting(false);
   };
 
   const handleDispatch = (action) => {
@@ -212,6 +211,7 @@ function ChplOncOrganizationEdit(props) {
     },
     onSubmit: () => {
       save();
+      return waitForMutationState();
     },
     validationSchema,
   });

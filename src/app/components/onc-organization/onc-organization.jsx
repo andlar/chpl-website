@@ -16,18 +16,18 @@ function ChplOncOrganization({
 }) {
   const [errors, setErrors] = useState([]);
   const [isEditing, setIsEditing] = useState(false);
-  const [isProcessing, setIsProcessing] = useState(false);
-  const { mutate: postAcb } = usePostAcb();
-  const { mutate: putAcb } = usePutAcb();
-  const { mutate: postAtl } = usePostAtl();
-  const { mutate: putAtl } = usePutAtl();
+  const postAcb = usePostAcb();
+  const putAcb = usePutAcb();
+  const postAtl = usePostAtl();
+  const putAtl = usePutAtl();
+  const isProcessing = postAcb.isLoading || putAcb.isLoading || postAtl.isLoading || putAtl.isLoading;
 
   useEffect(() => {
     setIsEditing(isCreating);
   }, [isCreating]);
 
   const handleDispatch = (action, payload) => {
-    const mutate = isCreating ? (orgType === 'acb' ? postAcb : postAtl) : (orgType === 'acb' ? putAcb : putAtl); // eslint-disable-line no-nested-ternary
+    const { mutate } = isCreating ? (orgType === 'acb' ? postAcb : postAtl) : (orgType === 'acb' ? putAcb : putAtl); // eslint-disable-line no-nested-ternary
     switch (action) {
       case 'cancel':
         setIsEditing(false);
@@ -39,15 +39,12 @@ function ChplOncOrganization({
         break;
       case 'save':
         setErrors([]);
-        setIsProcessing(true);
         mutate(payload, {
           onSuccess: () => {
             setIsEditing(false);
-            setIsProcessing(false);
             dispatch('edit', '');
           },
           onError: (error) => {
-            setIsProcessing(false);
             if (error.response?.data?.error) {
               setErrors([error.response.data.error]);
             } else {

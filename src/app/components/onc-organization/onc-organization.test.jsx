@@ -9,6 +9,8 @@ import {
 } from '@testing-library/react';
 import { Provider } from 'react-redux';
 
+import mockMutation from '../../../../test/mock-mutation';
+
 import ChplOncOrganization from './onc-organization';
 
 import { usePostAcb, usePutAcb } from 'api/acbs';
@@ -61,11 +63,9 @@ describe('creating an ONC-ACB', () => {
   let post;
 
   beforeEach(() => {
-    post = jest.fn();
-    usePostAcb.mockReturnValue({ mutate: post });
-    usePutAcb.mockReturnValue({ mutate: jest.fn() });
-    usePostAtl.mockReturnValue({ mutate: jest.fn() });
-    usePutAtl.mockReturnValue({ mutate: jest.fn() });
+    post = mockMutation();
+    usePostAcb.mockImplementation(post.useMutation);
+    [usePutAcb, usePostAtl, usePutAtl].forEach((hook) => hook.mockImplementation(mockMutation().useMutation));
   });
 
   it('sends the organization once when Save is clicked twice', async () => {
@@ -73,16 +73,20 @@ describe('creating an ONC-ACB', () => {
     fireEvent.click(saveButton());
     fireEvent.click(saveButton());
 
-    await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(post.mutate).toHaveBeenCalledTimes(1));
+    expect(saveButton()).toBeDisabled();
+
+    await act(() => new Promise((resolve) => { setTimeout(resolve, 10); }));
+    expect(post.mutate).toHaveBeenCalledTimes(1);
     expect(saveButton()).toBeDisabled();
   });
 
   it('shows the error and enables Save again when the save fails', async () => {
     await renderCreate();
     fireEvent.click(saveButton());
-    await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(post.mutate).toHaveBeenCalledTimes(1));
 
-    act(() => post.mock.calls[0][1].onError({ response: { data: { error: 'Name already exists' } } }));
+    post.fail({ response: { data: { error: 'Name already exists' } } });
 
     expect(saveButton()).toBeEnabled();
     expect(screen.getByText('Name already exists')).toBeInTheDocument();
@@ -91,9 +95,9 @@ describe('creating an ONC-ACB', () => {
   it('shows a general message when the failure has no details', async () => {
     await renderCreate();
     fireEvent.click(saveButton());
-    await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(post.mutate).toHaveBeenCalledTimes(1));
 
-    act(() => post.mock.calls[0][1].onError({}));
+    post.fail({});
 
     expect(saveButton()).toBeEnabled();
     expect(screen.getByText('An error occurred. Please check your input and try again')).toBeInTheDocument();
@@ -103,9 +107,9 @@ describe('creating an ONC-ACB', () => {
     const dispatch = jest.fn();
     await renderCreate(dispatch);
     fireEvent.click(saveButton());
-    await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(post.mutate).toHaveBeenCalledTimes(1));
 
-    act(() => post.mock.calls[0][1].onSuccess());
+    post.succeed();
 
     expect(dispatch).toHaveBeenCalledWith('edit', '');
   });

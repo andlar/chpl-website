@@ -11,7 +11,7 @@ import { useFormik } from 'formik';
 import * as yup from 'yup';
 import * as jsJoda from '@js-joda/core';
 
-import { ChplActionBar, useActionBar } from 'components/action-bar';
+import { ChplActionBar, useActionBar, waitForMutationState } from 'components/action-bar';
 import { ChplTextField } from 'components/util';
 import { job as jobType } from 'shared/prop-types';
 
@@ -58,7 +58,7 @@ function ChplSystemTriggerCreate(props) {
         runTime: formik.values.runTime,
       };
       dispatch({ action: 'save', payload });
-      formik.setSubmitting(false);
+      return waitForMutationState();
     },
     validationSchema,
   });

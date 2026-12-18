@@ -9,7 +9,7 @@ import { bool, func } from 'prop-types';
 import { useFormik } from 'formik';
 import * as yup from 'yup';
 
-import { ChplActionBar, useActionBar } from 'components/action-bar';
+import { ChplActionBar, useActionBar, waitForMutationState } from 'components/action-bar';
 import { ChplTextField } from 'components/util';
 import { jsJoda } from 'services/date-util';
 import { announcement as announcementPropType } from 'shared/prop-types';
@@ -73,7 +73,7 @@ function ChplAnnouncementEdit(props) {
         isPublic: formik.values.isPublic,
       };
       dispatch('save', updated);
-      formik.setSubmitting(false);
+      return waitForMutationState();
     },
     validationSchema,
   });

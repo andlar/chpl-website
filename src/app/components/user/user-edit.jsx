@@ -18,7 +18,7 @@ import {
 import { useFormik } from 'formik';
 import * as yup from 'yup';
 
-import { ChplActionBar, useActionBar } from 'components/action-bar';
+import { ChplActionBar, useActionBar, waitForMutationState } from 'components/action-bar';
 import { ChplTextField } from 'components/util';
 import { user as userPropType } from 'shared/prop-types';
 
@@ -64,7 +64,6 @@ function ChplUserEdit({
       accountEnabled: formik.values.accountEnabled || user.organizations.length > 1,
     };
     dispatch('save', updatedUser);
-    formik.setSubmitting(false);
   };
 
   const handleDispatch = (action) => {
@@ -87,6 +86,7 @@ function ChplUserEdit({
     },
     onSubmit: () => {
       save();
+      return waitForMutationState();
     },
     validationSchema,
   });

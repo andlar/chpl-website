@@ -79,10 +79,10 @@ function ChplJobs() {
   const deleteTrigger = useDeleteTrigger();
   const postOneTimeTrigger = usePostOneTimeTrigger();
   const { enqueueSnackbar } = useSnackbar();
-  const [isProcessing, setIsProcessing] = useState(false);
   const [job, setJob] = useState(undefined);
   const [jobTypes, setJobTypes] = useState([]);
   const [systemTriggers, setSystemTriggers] = useState([]);
+  const isProcessing = deleteTrigger.isLoading || postOneTimeTrigger.isLoading;
 
   useEffect(() => {
     if (jobTypeQuery.isLoading || !jobTypeQuery.isSuccess) { return; }
@@ -139,17 +139,14 @@ function ChplJobs() {
         // no default
     }
     if (apiAction) {
-      setIsProcessing(true);
       apiAction(updated, {
         onSuccess: () => {
-          setIsProcessing(false);
           enqueueSnackbar(message, {
             variant: 'success',
           });
           setJob(undefined);
         },
         onError: (error) => {
-          setIsProcessing(false);
           const errorMessage = error.response.data?.error
                 || error.response.data?.errorMessages.join(' ');
           enqueueSnackbar(errorMessage, {

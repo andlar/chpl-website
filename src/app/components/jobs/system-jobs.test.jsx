@@ -10,6 +10,8 @@ import {
 import { SnackbarProvider } from 'notistack';
 import { Provider } from 'react-redux';
 
+import mockMutation from '../../../../test/mock-mutation';
+
 import ChplJobs from './system-jobs';
 
 import { useFetchJobTypes, useFetchSystemTriggers, usePostOneTimeTrigger } from 'api/jobs';
@@ -89,8 +91,8 @@ describe('scheduling a one-time system job', () => {
   };
 
   beforeEach(() => {
-    post = jest.fn();
-    usePostOneTimeTrigger.mockReturnValue({ mutate: post });
+    post = mockMutation();
+    usePostOneTimeTrigger.mockImplementation(post.useMutation);
     useFetchJobTypes.mockReturnValue({ data: jobTypes, isLoading: false, isSuccess: true });
     useFetchSystemTriggers.mockReturnValue({
       data: [], isInitialLoading: false, isLoading: false, isSuccess: true,
@@ -102,16 +104,20 @@ describe('scheduling a one-time system job', () => {
     fireEvent.click(saveButton());
     fireEvent.click(saveButton());
 
-    await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(post.mutate).toHaveBeenCalledTimes(1));
+    expect(saveButton()).toBeDisabled();
+
+    await act(() => new Promise((resolve) => { setTimeout(resolve, 10); }));
+    expect(post.mutate).toHaveBeenCalledTimes(1);
     expect(saveButton()).toBeDisabled();
   });
 
   it('keeps the form open and enables Save again when scheduling fails', async () => {
     await openSchedule();
     fireEvent.click(saveButton());
-    await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(post.mutate).toHaveBeenCalledTimes(1));
 
-    act(() => post.mock.calls[0][1].onError({ response: { data: { error: 'Schedule failed' } } }));
+    post.fail({ response: { data: { error: 'Schedule failed' } } });
 
     expect(saveButton()).toBeEnabled();
     expect(screen.getByText('Schedule failed')).toBeInTheDocument();
@@ -120,9 +126,9 @@ describe('scheduling a one-time system job', () => {
   it('closes the form once the job is scheduled', async () => {
     await openSchedule();
     fireEvent.click(saveButton());
-    await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(post.mutate).toHaveBeenCalledTimes(1));
 
-    act(() => post.mock.calls[0][1].onSuccess());
+    post.succeed();
 
     expect(saveButton()).not.toBeInTheDocument();
     expect(screen.getByText('Does things')).toBeInTheDocument();

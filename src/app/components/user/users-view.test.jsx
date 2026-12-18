@@ -9,6 +9,8 @@ import {
 } from '@testing-library/react';
 import { Provider } from 'react-redux';
 
+import mockMutation from '../../../../test/mock-mutation';
+
 import ChplUsersView from './users-view';
 
 import { usePutUser } from 'api/users';
@@ -33,6 +35,7 @@ const user = {
 
 const saveButton = () => document.getElementById('action-bar-save');
 const fullNameField = () => screen.queryByLabelText(/^Full Name/);
+const nextTasks = () => act(() => new Promise((resolve) => { setTimeout(resolve, 10); }));
 
 const renderAndEdit = async (dispatch = jest.fn()) => {
   render(
@@ -55,8 +58,8 @@ describe('editing a user', () => {
   let put;
 
   beforeEach(() => {
-    put = jest.fn();
-    usePutUser.mockReturnValue({ mutate: put });
+    put = mockMutation();
+    usePutUser.mockImplementation(put.useMutation);
   });
 
   it('sends the user once when Save is clicked twice', async () => {
@@ -64,16 +67,20 @@ describe('editing a user', () => {
     fireEvent.click(saveButton());
     fireEvent.click(saveButton());
 
-    await waitFor(() => expect(put).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(put.mutate).toHaveBeenCalledTimes(1));
+    expect(saveButton()).toBeDisabled();
+
+    await nextTasks();
+    expect(put.mutate).toHaveBeenCalledTimes(1);
     expect(saveButton()).toBeDisabled();
   });
 
   it('shows the error and enables Save again when the save fails', async () => {
     await renderAndEdit();
     fireEvent.click(saveButton());
-    await waitFor(() => expect(put).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(put.mutate).toHaveBeenCalledTimes(1));
 
-    act(() => put.mock.calls[0][1].onError({ response: { data: { error: 'Save failed' } } }));
+    put.fail({ response: { data: { error: 'Save failed' } } });
 
     expect(saveButton()).toBeEnabled();
     expect(fullNameField()).toBeInTheDocument();
@@ -83,9 +90,9 @@ describe('editing a user', () => {
   it('shows every message when the API sends a list of errors', async () => {
     await renderAndEdit();
     fireEvent.click(saveButton());
-    await waitFor(() => expect(put).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(put.mutate).toHaveBeenCalledTimes(1));
 
-    act(() => put.mock.calls[0][1].onError({ response: { data: { errorMessages: ['First problem', 'Second problem'] } } }));
+    put.fail({ response: { data: { errorMessages: ['First problem', 'Second problem'] } } });
 
     expect(screen.getByText('First problem')).toBeInTheDocument();
     expect(screen.getByText('Second problem')).toBeInTheDocument();
@@ -95,9 +102,9 @@ describe('editing a user', () => {
     const dispatch = jest.fn();
     await renderAndEdit(dispatch);
     fireEvent.click(saveButton());
-    await waitFor(() => expect(put).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(put.mutate).toHaveBeenCalledTimes(1));
 
-    act(() => put.mock.calls[0][1].onSuccess());
+    put.succeed();
 
     expect(fullNameField()).not.toBeInTheDocument();
     expect(dispatch).toHaveBeenCalledWith('refresh');

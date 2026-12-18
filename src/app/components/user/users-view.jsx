@@ -139,10 +139,9 @@ function ChplUsersView({
 }) {
   const { analytics } = useAnalyticsContext();
   const { hasAnyRole } = useContext(UserContext);
-  const { mutate } = usePutUser();
+  const { isLoading: isProcessing, mutate } = usePutUser();
   const [activeUser, setActiveUser] = useState(undefined);
   const [errors, setErrors] = useState([]);
-  const [isProcessing, setIsProcessing] = useState(false);
   const [users, setUsers] = useState([]);
 
   useEffect(() => {
@@ -200,10 +199,8 @@ function ChplUsersView({
         break;
       case 'save':
         setErrors([]);
-        setIsProcessing(true);
         mutate(data, {
           onSuccess: () => {
-            setIsProcessing(false);
             setActiveUser(undefined);
             eventTrack({
               ...analytics,
@@ -212,7 +209,6 @@ function ChplUsersView({
             dispatch('refresh');
           },
           onError: (error) => {
-            setIsProcessing(false);
             if (error.response?.data?.error) {
               setErrors([error.response.data.error]);
             } else if (error.response?.data?.errorMessages?.length > 0) {

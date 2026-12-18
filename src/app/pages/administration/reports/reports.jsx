@@ -186,10 +186,10 @@ function ChplReports() {
   const putTrigger = usePutTrigger();
   const { enqueueSnackbar } = useSnackbar();
   const [acbs, setAcbs] = useState([]);
-  const [isProcessing, setIsProcessing] = useState(false);
   const [job, setJob] = useState(undefined);
   const [jobTypes, setJobTypes] = useState([]);
   const [userTriggers, setUserTriggers] = useState([]);
+  const isProcessing = deleteTrigger.isLoading || postTrigger.isLoading || putJob.isLoading || putTrigger.isLoading;
 
   useEffect(() => {
     if (acbQuery.isLoading || !acbQuery.isSuccess) { return; }
@@ -240,17 +240,14 @@ function ChplReports() {
         // no default
     }
     if (apiAction) {
-      setIsProcessing(true);
       apiAction(payload, {
         onSuccess: () => {
-          setIsProcessing(false);
           enqueueSnackbar(message, {
             variant: 'success',
           });
           setJob(undefined);
         },
         onError: (error) => {
-          setIsProcessing(false);
           const errorMessage = error.response.data?.error
                 || error.response.data?.errorMessages.join(' ');
           enqueueSnackbar(errorMessage, {

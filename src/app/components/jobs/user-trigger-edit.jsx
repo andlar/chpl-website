@@ -12,7 +12,7 @@ import { arrayOf, bool, func } from 'prop-types';
 import { useFormik } from 'formik';
 import * as yup from 'yup';
 
-import { ChplActionBar, useActionBar } from 'components/action-bar';
+import { ChplActionBar, useActionBar, waitForMutationState } from 'components/action-bar';
 import ChplCronGen from 'components/cron-gen/cron-gen';
 import { ChplTextField } from 'components/util';
 import { compareStrings } from 'services/sort.service';
@@ -145,7 +145,7 @@ function ChplUserTriggerEdit(props) {
         },
       };
       dispatch({ action: 'save', payload });
-      formik.setSubmitting(false);
+      return waitForMutationState();
     },
     validationSchema,
   });

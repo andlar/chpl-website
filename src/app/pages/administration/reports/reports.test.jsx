@@ -9,6 +9,8 @@ import {
 } from '@testing-library/react';
 import { Provider } from 'react-redux';
 
+import mockMutation from '../../../../../test/mock-mutation';
+
 import ChplReports from './reports';
 
 import { useFetchAcbs } from 'api/acbs';
@@ -117,10 +119,10 @@ describe('saving a report from the scheduled reports page', () => {
   };
 
   beforeEach(() => {
-    putJob = jest.fn();
+    putJob = mockMutation();
     mockEnqueueSnackbar.mockClear();
     [useDeleteTrigger, usePostTrigger, usePutTrigger].forEach((hook) => hook.mockReturnValue({ mutate: jest.fn() }));
-    usePutJob.mockReturnValue({ mutate: putJob });
+    usePutJob.mockImplementation(putJob.useMutation);
     useFetchAcbs.mockReturnValue(loaded({ acbs: [] }));
     useFetchJobTypes.mockReturnValue(loaded([editableJobType]));
     useFetchUserTriggers.mockReturnValue(loaded([]));
@@ -131,16 +133,20 @@ describe('saving a report from the scheduled reports page', () => {
     fireEvent.click(saveButton());
     fireEvent.click(saveButton());
 
-    await waitFor(() => expect(putJob).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(putJob.mutate).toHaveBeenCalledTimes(1));
+    expect(saveButton()).toBeDisabled();
+
+    await act(() => new Promise((resolve) => { setTimeout(resolve, 10); }));
+    expect(putJob.mutate).toHaveBeenCalledTimes(1);
     expect(saveButton()).toBeDisabled();
   });
 
   it('keeps the form open and enables Save again when the save fails', async () => {
     await openEditableJob();
     fireEvent.click(saveButton());
-    await waitFor(() => expect(putJob).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(putJob.mutate).toHaveBeenCalledTimes(1));
 
-    act(() => putJob.mock.calls[0][1].onError({ response: { data: { error: 'Save failed' } } }));
+    putJob.fail({ response: { data: { error: 'Save failed' } } });
 
     expect(saveButton()).toBeEnabled();
     expect(mockEnqueueSnackbar).toHaveBeenCalledWith('Save failed', { variant: 'error' });
@@ -149,9 +155,9 @@ describe('saving a report from the scheduled reports page', () => {
   it('closes the form when the save succeeds', async () => {
     await openEditableJob();
     fireEvent.click(saveButton());
-    await waitFor(() => expect(putJob).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(putJob.mutate).toHaveBeenCalledTimes(1));
 
-    act(() => putJob.mock.calls[0][1].onSuccess());
+    putJob.succeed();
 
     expect(saveButton()).not.toBeInTheDocument();
     expect(mockEnqueueSnackbar).toHaveBeenCalledWith('Report updated', { variant: 'success' });
