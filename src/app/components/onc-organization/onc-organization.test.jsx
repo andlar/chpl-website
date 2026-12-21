@@ -114,3 +114,42 @@ describe('creating an ONC-ACB', () => {
     expect(dispatch).toHaveBeenCalledWith('edit', '');
   });
 });
+
+describe('editing an existing ONC-ACB', () => {
+  let put;
+
+  beforeEach(() => {
+    put = mockMutation();
+    usePutAcb.mockImplementation(put.useMutation);
+    [usePostAcb, usePostAtl, usePutAtl].forEach((hook) => hook.mockImplementation(mockMutation().useMutation));
+  });
+
+  it('drops the last save error after Cancel and Edit', async () => {
+    render(
+      <Provider store={configureStore({ reducer: { actionBar: actionBarReducer } })}>
+        <UserContext.Provider value={{ hasAnyRole: () => true }}>
+          <ChplOncOrganization
+            dispatch={jest.fn()}
+            organization={{ ...organization, id: 3 }}
+            orgType="acb"
+          />
+        </UserContext.Provider>
+      </Provider>,
+    );
+    fireEvent.click(document.getElementById('organization-component-edit'));
+    await act(async () => {});
+    fireEvent.click(saveButton());
+    await waitFor(() => expect(put.mutate).toHaveBeenCalledTimes(1));
+    put.fail({ response: { data: { error: 'Name already exists' } } });
+    expect(screen.getByText('Name already exists')).toBeInTheDocument();
+
+    fireEvent.click(document.getElementById('action-bar-cancel'));
+    fireEvent.click(document.getElementById('action-confirmation-yes'));
+    await act(async () => {});
+    fireEvent.click(document.getElementById('organization-component-edit'));
+    await act(async () => {});
+
+    expect(saveButton()).toBeInTheDocument();
+    expect(screen.queryByText('Name already exists')).not.toBeInTheDocument();
+  });
+});

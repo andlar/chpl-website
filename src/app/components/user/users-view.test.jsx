@@ -109,4 +109,21 @@ describe('editing a user', () => {
     expect(fullNameField()).not.toBeInTheDocument();
     expect(dispatch).toHaveBeenCalledWith('refresh');
   });
+
+  it('drops the last save error after Cancel and Edit', async () => {
+    await renderAndEdit();
+    fireEvent.click(saveButton());
+    await waitFor(() => expect(put.mutate).toHaveBeenCalledTimes(1));
+    put.fail({ response: { data: { error: 'Save failed' } } });
+    expect(screen.getByText('Save failed')).toBeInTheDocument();
+
+    fireEvent.click(document.getElementById('action-bar-cancel'));
+    fireEvent.click(document.getElementById('action-confirmation-yes'));
+    await act(async () => {});
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Pat Example' }));
+    await act(async () => {});
+
+    expect(fullNameField()).toBeInTheDocument();
+    expect(screen.queryByText('Save failed')).not.toBeInTheDocument();
+  });
 });

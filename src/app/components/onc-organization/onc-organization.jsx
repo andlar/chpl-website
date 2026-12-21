@@ -30,10 +30,12 @@ function ChplOncOrganization({
     const { mutate } = isCreating ? (orgType === 'acb' ? postAcb : postAtl) : (orgType === 'acb' ? putAcb : putAtl); // eslint-disable-line no-nested-ternary
     switch (action) {
       case 'cancel':
+        setErrors([]);
         setIsEditing(false);
         dispatch('edit', '');
         break;
       case 'edit':
+        setErrors([]);
         setIsEditing(true);
         dispatch('edit', 'org');
         break;

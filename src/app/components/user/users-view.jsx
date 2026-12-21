@@ -167,6 +167,7 @@ function ChplUsersView({
     switch (action) {
       case 'cancel':
         setActiveUser(undefined);
+        setErrors([]);
         handleFilter({ target: { value: '' } });
         eventTrack({
           ...analytics,
@@ -184,6 +185,7 @@ function ChplUsersView({
         break;
       case 'edit':
         setActiveUser(data);
+        setErrors([]);
         eventTrack({
           ...analytics,
           event: 'Edit User',
