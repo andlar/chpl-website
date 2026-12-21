@@ -59,6 +59,9 @@ function ChplListingEditPage({ dispatch }) {
   const { analytics } = useAnalyticsContext();
   const { listing } = useContext(ListingContext);
   const { mutate, isLoading: isProcessing } = usePutListing();
+  // isProcessing reaches the action bar a task after mutate(), so this blocks a
+  // second Save in between
+  const isRequesting = useRef(false);
   const [errors, setErrors] = useState([]);
   const [warnings, setWarnings] = useState([]);
   const [isEditing, setIsEditing] = useState(true);
@@ -83,6 +86,8 @@ function ChplListingEditPage({ dispatch }) {
           ...analyticsData.analytics,
           event: 'Save changes',
         });
+        if (isRequesting.current) { break; }
+        isRequesting.current = true;
         setErrors([]);
         setWarnings([]);
         request = {
@@ -90,6 +95,9 @@ function ChplListingEditPage({ dispatch }) {
           reason: reasonForChange,
         };
         mutate(request, {
+          onSettled: () => {
+            isRequesting.current = false;
+          },
           onSuccess: (response) => {
             if (!response.status || response.status === 200) {
               dispatch({ action: 'cancel' });
