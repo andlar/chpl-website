@@ -58,9 +58,9 @@ else
     printf 'window.__env = window.__env || {};\n' > /usr/local/apache2/htdocs/env-config.js
 fi
 
-# TEMPORARY (OCD-5614): SKELETON_PREVIEW=true turns on the website's skeleton
-# preview. Only the exact value "true" does, and it's written as a constant, so
-# nothing from the variable reaches the file
+# SKELETON_PREVIEW=true turns on the website's skeleton preview. Only the exact
+# value "true" does, and it's written as a constant, so nothing from the
+# variable reaches the file
 if [ "${SKELETON_PREVIEW:-}" = "true" ]; then
     printf 'window.__env.SKELETON_PREVIEW = true;\n' >> /usr/local/apache2/htdocs/env-config.js
 fi

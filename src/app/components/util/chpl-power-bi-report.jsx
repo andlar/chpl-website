@@ -31,7 +31,7 @@ const styles = {
   hidden: {
     visibility: 'hidden',
   },
-  // TEMPORARY (OCD-5614): the skeleton preview's overlay, as ChplSkeletonGate draws it
+  // The skeleton preview's overlay, as ChplSkeletonGate draws it
   overlay: {
     opacity: 0.5,
     pointerEvents: 'none',
@@ -52,9 +52,9 @@ function ChplPowerBiReport({
   url,
 }) {
   const [isLoaded, setIsLoaded] = useState(false);
-  // TEMPORARY (OCD-5614): the skeleton preview can keep the skeleton on after
-  // the report loads, or draw it over the report. The iframe stays mounted
-  // either way, so it still loads
+  // The skeleton preview can keep the skeleton on after the report loads, or
+  // draw it over the report. The iframe stays mounted either way, so it still
+  // loads
   const preview = useSkeletonPreview();
   const isOverlay = isLoaded && preview === 'overlay';
   const showSkeleton = !isLoaded || preview !== 'off';

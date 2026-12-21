@@ -92,12 +92,13 @@ While a page's code downloads, the content area shows the shared spinner from `A
 
 ## Previewing skeletons
 
-The skeleton preview is a temporary design aid for OCD-5614. It lets you show any page's skeleton on demand, so you can compare it with the loaded page.
+The skeleton preview is a design aid. It lets you show any page's skeleton on demand, so you can compare it with the loaded page.
 
 ### Turning it on
 
 - **Locally:** run `yarn start --env skeletonPreview`. The dev server then serves an `env-config.js` that turns the preview on.
 - **In the container:** set `SKELETON_PREVIEW=true`. The entrypoint writes it into `env-config.js`. Any other value, or no value, leaves the preview off.
+- **In a deployed environment:** the deployment sets `SKELETON_PREVIEW`. It's off by default, and production never turns it on.
 
 When the preview is off, every page loads as usual and the button doesn't appear.
 

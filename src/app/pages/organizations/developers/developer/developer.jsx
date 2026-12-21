@@ -248,8 +248,8 @@ function ChplDeveloperPage({ id }) {
   };
 
   return (
-    // TEMPORARY (OCD-5614): a real load always opens in the view state, so the
-    // other states, such as join, preview their own skeletons
+    // A real load always opens in the view state, so the other states, such as
+    // join, preview their own skeletons
     <ChplSkeletonGate
       ignorePreview={state !== 'view'}
       isLoading={isLoading || !isSuccess || !developer}

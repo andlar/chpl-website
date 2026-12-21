@@ -181,8 +181,8 @@ function FilterProvider(props) {
     isLoading: isLoadingProp = false,
     storageKey = '',
   } = props;
-  // TEMPORARY (OCD-5614): the skeleton preview can force the search bar's and
-  // chips' skeletons on along with the page's
+  // The skeleton preview can force the search bar's and chips' skeletons on
+  // along with the page's
   const preview = useSkeletonPreview();
   const isLoading = isLoadingProp || preview === 'skeleton';
   const [filters, setFilters] = useState([]);

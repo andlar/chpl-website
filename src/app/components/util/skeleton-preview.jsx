@@ -10,8 +10,8 @@ import { Fab } from '@mui/material';
 import { useRouter } from '@uirouter/react';
 import { node } from 'prop-types';
 
-// TEMPORARY (OCD-5614): a design aid for checking each page's skeleton against
-// the page it stands in for. It's off unless env-config.js sets
+// A design aid for checking each page's skeleton against the page it stands in
+// for. It's off unless env-config.js sets
 // window.__env.SKELETON_PREVIEW to true: the container's SKELETON_PREVIEW
 // variable does that, and so does `yarn start --env skeletonPreview`. When it's
 // on, a button cycles the current page between its normal loading, its skeleton

@@ -191,9 +191,9 @@ module.exports = (envArg) => {
         pathRewrite: { '^/rest': '' },
       }],
     };
-    // TEMPORARY (OCD-5614): `yarn start --env skeletonPreview` turns on the
-    // skeleton preview. The container's entrypoint writes env-config.js; the dev
-    // server has no such file, so it answers for it here
+    // `yarn start --env skeletonPreview` turns on the skeleton preview. The
+    // container's entrypoint writes env-config.js; the dev server has no such
+    // file, so it answers for it here
     if (env.skeletonPreview) {
       config.devServer.setupMiddlewares = (middlewares) => {
         middlewares.unshift({

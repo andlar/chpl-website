@@ -29,9 +29,9 @@ const styles = {
 // function when it reads data that doesn't exist until loading finishes, so it
 // isn't built before then.
 //
-// TEMPORARY (OCD-5614): the skeleton preview can also force the skeleton on, or
-// draw it over the loaded content. `ignorePreview` keeps an outer gate out of
-// the preview while a screen inside it, with gates of its own, is showing
+// The skeleton preview can also force the skeleton on, or draw it over the
+// loaded content. `ignorePreview` keeps an outer gate out of the preview while
+// a screen inside it, with gates of its own, is showing
 function ChplSkeletonGate({
   children,
   ignorePreview = false,

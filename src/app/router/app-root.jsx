@@ -32,8 +32,8 @@ function AppRoot() {
       <>
         <SkipLink />
         <ChplRouteLoading />
-        {/* TEMPORARY (OCD-5614): the skeleton preview. It sits outside AppWrapper so
-            the skeletons in the page chrome, such as the CMS ID widget, see it too */}
+        {/* The skeleton preview sits outside AppWrapper so the skeletons in the
+            page chrome, such as the CMS ID widget, see it too */}
         <SkeletonPreviewProvider>
           <AppWrapper>
             {/*

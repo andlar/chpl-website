@@ -51,7 +51,6 @@ function ChplListingHistory(props) {
   const [evaluated, setEvaluated] = useState([]);
   const [listing] = useState(props.listing); // eslint-disable-line  react/destructuring-assignment -- can't read directly from props otherwise the activity is refreshed repeatedly
   const [open, setOpen] = useState(false);
-  // TEMPORARY (OCD-5614): the skeleton preview can force the history's skeleton on
   const skeletonPreview = useSkeletonPreview();
 
   /* listing activity */
