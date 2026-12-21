@@ -47,7 +47,11 @@ jest.mock('components/action-bar', () => ({
   ChplActionBar: MockActionBar,
   useActionBar: () => () => {},
 }));
-jest.mock('./change-request-history', () => () => null);
+jest.mock('./change-request-history', () => ({
+  __esModule: true,
+  default: () => null,
+  ChplChangeRequestHistoryLoading: () => null,
+}));
 
 const changeRequest = {
   id: 1,
