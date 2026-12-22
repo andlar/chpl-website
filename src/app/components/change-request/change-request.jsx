@@ -372,6 +372,7 @@ function ChplChangeRequest({ changeRequest: { id }, dispatch }) {
   };
 
   const handleWithdrawal = () => {
+    if (isRequesting.current) { return; }
     if (canWithdraw()) {
       const payload = {
         ...changeRequest,

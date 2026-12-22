@@ -82,12 +82,12 @@ function ChplListingEditPage({ dispatch }) {
         dispatch({ action: 'cancel' });
         break;
       case 'save':
+        if (isRequesting.current) { break; }
+        isRequesting.current = true;
         eventTrack({
           ...analyticsData.analytics,
           event: 'Save changes',
         });
-        if (isRequesting.current) { break; }
-        isRequesting.current = true;
         setErrors([]);
         setWarnings([]);
         request = {

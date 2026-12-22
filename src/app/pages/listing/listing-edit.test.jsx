@@ -7,6 +7,7 @@ import mockMutation from '../../../../test/mock-mutation';
 import ChplListingEditPage from './listing-edit';
 
 import { usePutListing } from 'api/listing';
+import { eventTrack } from 'services/analytics.service';
 import { ListingContext } from 'shared/contexts';
 
 jest.mock('api/listing', () => ({ usePutListing: jest.fn() }));
@@ -49,14 +50,16 @@ describe('saving an edited listing', () => {
   beforeEach(() => {
     put = mockMutation();
     usePutListing.mockImplementation(put.useMutation);
+    eventTrack.mockClear();
   });
 
-  it('sends the listing once when Save is clicked twice', () => {
+  it('sends the listing, and logs the save, once when Save is clicked twice', () => {
     renderPage();
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(put.mutate).toHaveBeenCalledTimes(1);
+    expect(eventTrack).toHaveBeenCalledTimes(1);
   });
 
   it('sends the listing again after a failed save', () => {

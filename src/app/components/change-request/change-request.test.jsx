@@ -14,6 +14,7 @@ import mockMutation from '../../../../test/mock-mutation';
 import ChplChangeRequest from './change-request';
 
 import { useFetchChangeRequest, useFetchChangeRequestStatusTypes, usePutChangeRequest } from 'api/change-requests';
+import { eventTrack } from 'services/analytics.service';
 import { UserContext } from 'shared/contexts';
 
 jest.mock('api/change-requests', () => ({
@@ -89,6 +90,7 @@ describe('saving a change request', () => {
   beforeEach(() => {
     put = mockMutation();
     usePutChangeRequest.mockImplementation(put.useMutation);
+    eventTrack.mockClear();
     useFetchChangeRequest.mockReturnValue({ data: changeRequest, isLoading: false, isSuccess: true });
     useFetchChangeRequestStatusTypes.mockReturnValue({ data: statusTypes, isLoading: false, isSuccess: true });
   });
@@ -119,12 +121,13 @@ describe('saving a change request', () => {
     await waitFor(() => expect(put.mutate).toHaveBeenCalledTimes(2));
   });
 
-  it('sends the withdrawal once when Withdraw is clicked twice', async () => {
+  it('sends the withdrawal, and logs it, once when Withdraw is clicked twice', async () => {
     await renderAsDeveloper();
     fireEvent.click(screen.getByRole('button', { name: 'Withdraw' }));
     fireEvent.click(screen.getByRole('button', { name: 'Withdraw' }));
 
     expect(put.mutate).toHaveBeenCalledTimes(1);
     expect(put.mutate.mock.calls[0][0].changeRequest.currentStatus.changeRequestStatusType.name).toBe('Cancelled by Requester');
+    expect(eventTrack.mock.calls.filter(([data]) => data.event === 'Withdraw Change Request')).toHaveLength(1);
   });
 });
