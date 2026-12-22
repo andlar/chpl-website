@@ -34,7 +34,7 @@ const styles = {
   },
 };
 
-function ChplAnnouncementsView({ announcements: initialAnnouncements = [], dispatch = () => {}, isProcessing = false }) {
+function ChplAnnouncementsView({ announcements: initialAnnouncements = [], dispatch, isProcessing = false }) {
   const { hasAnyRole } = useContext(UserContext);
   const [announcement, setAnnouncement] = useState(undefined);
   const [announcements, setAnnouncements] = useState([]);
@@ -181,6 +181,6 @@ export default ChplAnnouncementsView;
 
 ChplAnnouncementsView.propTypes = {
   announcements: arrayOf(announcementPropType),
-  dispatch: func,
+  dispatch: func.isRequired,
   isProcessing: bool,
 };
