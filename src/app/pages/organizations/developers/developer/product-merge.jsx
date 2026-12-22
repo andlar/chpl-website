@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useRef, useState } from 'react';
 import {
   Box,
   Button,
@@ -68,6 +68,9 @@ function ChplProductMerge({ dispatch, product }) {
   const { analytics } = useAnalyticsContext();
   const { enqueueSnackbar } = useSnackbar();
   const { isLoading: isProcessing, mutate } = usePutProduct();
+  // isProcessing reaches the action bar a task after mutate(), so this blocks a
+  // second Save in between
+  const isRequesting = useRef(false);
   const { developer } = useContext(DeveloperContext);
   const [mergingProducts, setMergingProducts] = useState([]);
 
@@ -77,6 +80,8 @@ function ChplProductMerge({ dispatch, product }) {
         dispatch('cancel');
         break;
       case 'save':
+        if (isRequesting.current) { break; }
+        isRequesting.current = true;
         eventTrack({
           ...analytics,
           event: 'Merge Products',
@@ -86,6 +91,9 @@ function ChplProductMerge({ dispatch, product }) {
           productIds: [...mergingProducts.map((v) => v.id), product.id],
           newProductId: product.id,
         }, {
+          onSettled: () => {
+            isRequesting.current = false;
+          },
           onSuccess: () => {
             enqueueSnackbar('The merge was successful', {
               variant: 'success',

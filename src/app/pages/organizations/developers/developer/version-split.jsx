@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Box,
   Button,
@@ -69,6 +69,9 @@ function ChplVersionSplit({ dispatch, version }) {
   const { analytics } = useAnalyticsContext();
   const { enqueueSnackbar } = useSnackbar();
   const { isLoading: isProcessing, mutate } = usePostVersionSplit();
+  // isProcessing reaches the action bar a task after mutate(), so this blocks a
+  // second Save in between
+  const isRequesting = useRef(false);
   const [listings, setListings] = useState([]);
   const [movingListings, setMovingListings] = useState([]);
 
@@ -82,6 +85,8 @@ function ChplVersionSplit({ dispatch, version }) {
         dispatch('cancel');
         break;
       case 'save':
+        if (isRequesting.current) { break; }
+        isRequesting.current = true;
         eventTrack({
           ...analytics,
           event: 'Split Version',
@@ -93,6 +98,9 @@ function ChplVersionSplit({ dispatch, version }) {
           oldListings: listings,
           newListings: movingListings,
         }, {
+          onSettled: () => {
+            isRequesting.current = false;
+          },
           onSuccess: () => {
             enqueueSnackbar('The split was successful', {
               variant: 'success',

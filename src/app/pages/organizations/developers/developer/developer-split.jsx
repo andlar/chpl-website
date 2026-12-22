@@ -1,4 +1,9 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, {
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import {
   Box,
   Button,
@@ -70,6 +75,9 @@ function ChplDeveloperSplit({ dispatch }) {
   const { developer } = useContext(DeveloperContext);
   const { enqueueSnackbar } = useSnackbar();
   const { isLoading: isProcessing, mutate } = usePostDeveloperSplit();
+  // isProcessing reaches the action bar a task after mutate(), so this blocks a
+  // second Save in between
+  const isRequesting = useRef(false);
   const [products, setProducts] = useState([]);
   const [movingProducts, setMovingProducts] = useState([]);
 
@@ -83,6 +91,8 @@ function ChplDeveloperSplit({ dispatch }) {
         dispatch('cancel');
         break;
       case 'save':
+        if (isRequesting.current) { break; }
+        isRequesting.current = true;
         eventTrack({
           ...analytics,
           event: 'Split Developer',
@@ -93,6 +103,9 @@ function ChplDeveloperSplit({ dispatch }) {
           oldProducts: products,
           newProducts: movingProducts,
         }, {
+          onSettled: () => {
+            isRequesting.current = false;
+          },
           onSuccess: (response) => {
             let body;
             if (!response.status || response.status === 200 || (response.status !== null && typeof response.status === 'object')) {
