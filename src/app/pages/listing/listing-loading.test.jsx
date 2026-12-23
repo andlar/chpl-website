@@ -15,10 +15,10 @@ describe('the Listing page skeleton', () => {
     expect(screen.getByRole('status', { hidden: true })).toHaveTextContent(/^Loading listing/);
   });
 
-  it('shows the real navigation, without SED or G1/G2', () => {
-    ['Listing Information', 'Certification Criteria', 'Clinical Quality Measures', 'Compliance Activities', 'Additional Information']
-      .forEach((label) => expect(screen.getAllByText(label).length).toBeGreaterThan(0));
-    expect(screen.queryByText('Safety Enhanced Design (SED)')).not.toBeInTheDocument();
+  it('shows the real navigation, with SED and without G1/G2', () => {
+    // The navigation items are drawn as presentation-only buttons, so nothing takes focus
+    expect([...document.querySelectorAll('.MuiButton-root[role="presentation"]')].map((item) => item.textContent))
+      .toEqual(['Listing Information', 'Certification Criteria', 'Clinical Quality Measures', 'Safety Enhanced Design (SED)', 'Compliance Activities', 'Additional Information']);
     expect(screen.queryByText('G1/G2 Measures')).not.toBeInTheDocument();
   });
 
@@ -29,7 +29,7 @@ describe('the Listing page skeleton', () => {
 
   it('shows the real section titles and Listing Information labels', () => {
     expect(screen.getAllByRole('heading', { level: 2, hidden: true }).map((h) => h.textContent))
-      .toEqual(['Listing Information', 'Certification Criteria', 'Clinical Quality Measures', 'Compliance Activities', 'Additional Information']);
+      .toEqual(['Listing Information', 'Certification Criteria', 'Clinical Quality Measures', 'Safety Enhanced Design (SED)', 'Compliance Activities', 'Additional Information']);
     expect(screen.getByText('CHPL Product Number:')).toBeInTheDocument();
     expect(screen.getByText('ONC-ACB Certification ID:')).toBeInTheDocument();
     expect(screen.queryByText('Previous CHPL Product Numbers:')).not.toBeInTheDocument();
@@ -39,9 +39,18 @@ describe('the Listing page skeleton', () => {
   });
 
   it('shows the CQM note and table headers, without the (c)(4) column', () => {
-    expect(screen.getByText(/^Note 170.315 \(c\)\(3\) has two versions/)).toBeInTheDocument();
-    expect(screen.getAllByRole('columnheader', { hidden: true }).map((cell) => cell.textContent))
+    const cqms = screen.getByRole('heading', { level: 2, name: 'Clinical Quality Measures', hidden: true }).closest('.MuiCard-root');
+    expect(within(cqms).getByText(/^Note 170.315 \(c\)\(3\) has two versions/)).toBeInTheDocument();
+    expect(within(cqms).getAllByRole('columnheader', { hidden: true }).map((cell) => cell.textContent))
       .toEqual(['Version', 'Quality Measure', '170.315 (c)(1)', '170.315 (c)(2)', '170.315 (c)(3)']);
+  });
+
+  it('shows the SED table headers, as the section looks with hti-5-erd on', () => {
+    const sed = screen.getByRole('heading', { level: 2, name: 'Safety Enhanced Design (SED)', hidden: true }).closest('.MuiCard-root');
+    expect(within(sed).getAllByRole('columnheader', { hidden: true }).map((cell) => cell.textContent))
+      .toEqual(['Certification Criteria', 'UCD Process']);
+    expect(within(sed).getAllByRole('row', { hidden: true })).toHaveLength(2);
+    expect(within(sed).queryByText('SED Summary')).not.toBeInTheDocument();
   });
 
   it('shows the three compliance activity titles', () => {

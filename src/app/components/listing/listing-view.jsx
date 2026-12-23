@@ -24,7 +24,7 @@ import ChplCqms, { ChplCqmsLoading } from 'components/listing/details/cqms/cqms'
 import ChplCriteria, { ChplCriteriaLoading } from 'components/listing/details/criteria/criteria';
 import ChplG1G2 from 'components/listing/details/g1g2/g1g2';
 import ChplListingInformation, { ChplListingInformationLoading } from 'components/listing/details/listing-information/listing-information';
-import ChplSed from 'components/listing/details/sed/sed';
+import ChplSed, { ChplSedLoading } from 'components/listing/details/sed/sed';
 import ChplSubscribe, { ChplSubscribeLoading } from 'components/subscriptions/subscribe';
 import { InternalScrollButton } from 'components/util';
 import { internalScrollButtonStyles } from 'components/util/internal-scroll-button';
@@ -131,11 +131,12 @@ const loadingStyles = {
   },
 };
 
-// SED and G1/G2 are left out: both sections are being retired
+// G1/G2 is left out: the section is being retired
 const loadingNavigation = [
   ['Listing Information', NotesOutlinedIcon],
   ['Certification Criteria', BookOutlinedIcon],
   ['Clinical Quality Measures', DoneAllOutlinedIcon],
+  ['Safety Enhanced Design (SED)', TouchAppOutlinedIcon],
   ['Compliance Activities', SecurityOutlinedIcon],
   ['Additional Information', InfoOutlinedIcon],
 ];
@@ -191,6 +192,7 @@ function ChplListingViewLoading() {
         { renderLoadingSection('Listing Information', false, <ChplListingInformationLoading announce={false} />) }
         { renderLoadingSection('Certification Criteria', true, <ChplCriteriaLoading />) }
         { renderLoadingSection('Clinical Quality Measures', true, <ChplCqmsLoading />) }
+        { renderLoadingSection('Safety Enhanced Design (SED)', false, <ChplSedLoading />) }
         { renderLoadingSection('Compliance Activities', false, <ChplComplianceLoading />) }
         { renderLoadingSection('Additional Information', false, <ChplAdditionalInformationLoading />) }
       </Box>
